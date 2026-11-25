@@ -79,3 +79,5 @@ ADRs iniciais:
 - [0039 — Rastreabilidade do lote ao saco](0039-rastreabilidade-do-lote-ao-saco.md)
 
 - [0040 — Acesso das lojas](0040-acesso-das-lojas.md)
+
+- [0041 — Identidade das peças na integração com a loja online](0041-identidade-das-pecas-na-integracao.md)
