@@ -106,10 +106,20 @@ e tamanho. Com a integração em operação, a loja passa a receber as
 peças com esses SKUs e segue usando o fluxo de pedido de estoque da
 fábrica.
 
-A conferência das referências antigas e um piloto de elaboração, pedido e
-recebimento precedem a adoção em operação. A migração pode avançar à medida
-que a equipe confirmar os vínculos. Veja o
+O inventário/PCP emite o SKU e a loja online reutiliza esse código.
+Preserve os identificadores dos anúncios existentes e confira como a
+atualização funciona nos canais envolvidos antes da adoção em operação.
+Para cada correspondência, registre o SKU antigo, o canal ou cadastro de
+origem, o novo SKU e o estado da conferência. Se uma referência antiga
+abranger vários tamanhos, confira o vínculo de cada variante. Veja o
 [ADR 0042](../adr/0042-skus-independentes-da-loja-online.md).
+
+Antes da troca em operação, rode um piloto em ambiente de teste com um
+modelo, uma aparência e dois tamanhos. Gere os SKUs na elaboração, faça um
+pedido de reposição para a loja online e confira o envio e o recebimento
+por tamanho. O piloto deve mostrar que a loja recebe o SKU correto sem
+digitação manual, que uma diferença de quantidade fica visível e que
+reenviar o mesmo registro de recebimento não duplica o saldo.
 
 ## RFID (etapa posterior)
 
@@ -118,6 +128,10 @@ automaticamente as movimentações internas na loja. A escolha entre
 etiquetar lote, saco ou peça depende dos movimentos que a loja precisa
 registrar. Etiquetas de QR ou código de barras em lotes e sacos continuam
 como proposta separada para expedição e recebimento.
+
+Se o RFID for aplicado por peça, mantenha um identificador de etiqueta
+por unidade física e vincule a unidade ao SKU da variante. Defina quais
+movimentos geram registros na etapa de desenho do RFID.
 
 ## Ordem proposta
 
