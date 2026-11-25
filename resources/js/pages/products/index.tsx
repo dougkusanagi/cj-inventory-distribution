@@ -104,7 +104,7 @@ import type {
     WashType,
 } from '@/types';
 
-export type ProductsIndexProps = {
+type ProductsIndexProps = {
     products: Paginated<Product>;
     filters: {
         search: string;
@@ -119,13 +119,6 @@ export type ProductsIndexProps = {
     };
     categories: Category[];
     washTypes: WashType[];
-};
-
-type ProductCardVariant = 'default' | 'refined' | 'v3';
-
-type ProductsIndexComponentProps = ProductsIndexProps & {
-    cardVariant?: ProductCardVariant;
-    indexUrl?: string;
 };
 
 type ProductView = 'table' | 'cards' | 'compact';
@@ -158,207 +151,11 @@ function productSizes(product: Product): string[] {
     );
 }
 
-function productSizeBreakdown(
-    product: Product,
-): Array<{ size: string; quantity: number | null }> {
-    const sizes = new Map<string, number | null>();
-
-    product.stock_volumes
-        .filter((volume) => volume.status === 'Disponível')
-        .forEach((volume) => {
-            volume.items
-                .filter((item) => item.is_active)
-                .forEach((item) => {
-                    const currentQuantity = sizes.get(item.size);
-
-                    sizes.set(
-                        item.size,
-                        currentQuantity === undefined
-                            ? item.quantity
-                            : currentQuantity === null || item.quantity === null
-                              ? null
-                              : currentQuantity + item.quantity,
-                    );
-                });
-        });
-
-    return Array.from(sizes, ([size, quantity]) => ({ size, quantity }));
-}
-
 const stockOfferTypeCardLabels: Record<StockOfferType, string> = {
     replenishment: 'Reposição',
     new_grade: 'Grade Nova',
     broken_grade: 'Grade Furada',
 };
-
-function productClassificationLabels(product: Product): string {
-    return [
-        product.category?.name,
-        product.wash_type?.name,
-        product.line ? productLineLabels[product.line] : null,
-    ]
-        .filter((label): label is string => label !== null)
-        .join(' · ');
-}
-
-function RefinedProductCard({
-    product,
-    onDelete,
-    onOpenGallery,
-}: {
-    product: Product;
-    onDelete: (product: Product) => void;
-    onOpenGallery: (product: Product) => void;
-}) {
-    const availableQuantity = product.available_quantity ?? 0;
-    const physicalQuantity = product.physical_quantity ?? 0;
-    const reservedQuantity = product.reserved_quantity ?? 0;
-    const consumedQuantity = product.consumed_quantity ?? 0;
-    const availableVolumeCount = product.available_stock_volume_count ?? 0;
-    const hasStock =
-        product.total_quantity !== null && product.total_quantity !== undefined;
-    const isAvailable = isProductAvailable(product);
-    const statusLabel = !product.is_active
-        ? 'Inativo'
-        : product.available_for_distribution
-          ? 'Disponível'
-          : product.stock_offer_type === 'new_grade'
-            ? 'Uso interno'
-            : 'Indisponível';
-    const classification = productClassificationLabels(product);
-    const sizes = productSizeBreakdown(product);
-    const showSizesLabel = sizes.some(({ quantity }) => quantity !== null);
-
-    return (
-        <article
-            data-testid="product-card-refined"
-            className="group flex min-w-0 gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-ring hover:border-foreground/20 hover:shadow-md sm:gap-4 sm:p-4"
-        >
-            <div className="aspect-[4/5] w-20 shrink-0 self-start overflow-hidden rounded-xl border border-border bg-featured-card sm:w-24 lg:w-28">
-                <ProductImageButton
-                    product={product}
-                    onOpenGallery={onOpenGallery}
-                    showImageCount={false}
-                    className="transition-transform duration-300 group-hover:scale-105"
-                    iconClassName="size-6"
-                />
-            </div>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                <div className="min-w-0">
-                    <TextLink
-                        href={productEdit(product.id)}
-                        className="line-clamp-2 rounded-sm text-base leading-6 font-semibold tracking-tight text-card-foreground no-underline hover:underline sm:text-lg"
-                    >
-                        {product.name}
-                    </TextLink>
-                    <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
-                        {product.code}
-                        {product.model && ` · Mod. ${product.model}`}
-                    </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge
-                        variant="outline"
-                        className={cn(
-                            'rounded-full',
-                            isAvailable
-                                ? 'border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-400'
-                                : 'border-border bg-muted text-muted-foreground',
-                        )}
-                    >
-                        <span
-                            className={cn(
-                                'size-1.5 shrink-0 rounded-full',
-                                isAvailable
-                                    ? 'bg-emerald-600 dark:bg-emerald-400'
-                                    : 'bg-muted-foreground',
-                            )}
-                            aria-hidden="true"
-                        />
-                        {statusLabel}
-                    </Badge>
-                    {product.stock_offer_type && (
-                        <Badge variant="secondary" className="rounded-full">
-                            {stockOfferTypeCardLabels[product.stock_offer_type]}
-                        </Badge>
-                    )}
-                    {classification && (
-                        <span className="min-w-0 truncate text-xs text-muted-foreground">
-                            {classification}
-                        </span>
-                    )}
-                </div>
-
-                <div className="grid gap-1.5">
-                    {showSizesLabel && (
-                        <p className="text-xs text-muted-foreground">
-                            Tamanhos
-                        </p>
-                    )}
-                    <StockSizeBreakdown sizes={sizes} compact />
-                </div>
-
-                {product.notes && (
-                    <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
-                        {product.notes}
-                    </p>
-                )}
-
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
-                    <div className="min-w-0">
-                        {hasStock ? (
-                            <>
-                                <p className="text-sm font-semibold text-card-foreground tabular-nums">
-                                    {availableQuantity} peças disponíveis
-                                </p>
-                                <StockQuantityDetails
-                                    className="mt-1 text-muted-foreground"
-                                    physicalQuantity={physicalQuantity}
-                                    availableSackCount={availableVolumeCount}
-                                    reservedQuantity={reservedQuantity}
-                                    consumedQuantity={consumedQuantity}
-                                />
-                            </>
-                        ) : (
-                            <p className="text-sm font-semibold text-muted-foreground">
-                                Sem estoque
-                            </p>
-                        )}
-                    </div>
-                    <div className="ml-auto flex shrink-0 items-center gap-1">
-                        <Button
-                            asChild
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Editar ${product.name}`}
-                        >
-                            <Link href={productEdit(product.id)}>
-                                <PencilSimpleIcon />
-                            </Link>
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                            onClick={() => onDelete(product)}
-                            aria-label={`Excluir ${product.name}`}
-                        >
-                            <TrashIcon />
-                        </Button>
-                        <Button asChild variant="outline">
-                            <Link href={productEdit(product.id)}>
-                                <PencilSimpleIcon />
-                                Editar
-                            </Link>
-                        </Button>
-                    </div>
-                </div>
-            </div>
-        </article>
-    );
-}
 
 function ProductCardV3({
     product,
@@ -916,36 +713,6 @@ function ProductDetailsDrawer({
     );
 }
 
-function ProductCard({
-    product,
-    onDelete,
-    onOpenGallery,
-    variant = 'default',
-}: {
-    product: Product;
-    onDelete: (product: Product) => void;
-    onOpenGallery: (product: Product) => void;
-    variant?: ProductCardVariant;
-}) {
-    if (variant === 'refined') {
-        return (
-            <RefinedProductCard
-                product={product}
-                onDelete={onDelete}
-                onOpenGallery={onOpenGallery}
-            />
-        );
-    }
-
-    return (
-        <ProductCardV3
-            product={product}
-            onDelete={onDelete}
-            onOpenGallery={onOpenGallery}
-        />
-    );
-}
-
 function pieceCount(quantity: number): string {
     return `${quantity} ${quantity === 1 ? 'peça' : 'peças'}`;
 }
@@ -1271,9 +1038,7 @@ export default function ProductsIndex({
     filters,
     categories,
     washTypes,
-    cardVariant = 'default',
-    indexUrl = productsIndex.url(),
-}: ProductsIndexComponentProps) {
+}: ProductsIndexProps) {
     const [washTypeInitialName, setWashTypeInitialName] = useState('');
     const [washTypeCreateOpen, setWashTypeCreateOpen] = useState(false);
     const [createdWashTypes, setCreatedWashTypes] = useState<WashType[]>([]);
@@ -1282,35 +1047,25 @@ export default function ProductsIndex({
             [...washTypes, ...createdWashTypes].map((type) => [type.id, type]),
         ).values(),
     );
-    const isRefinedCardPreview = cardVariant === 'refined';
-    const isV3CardPreview = cardVariant === 'v3';
-    const isCardPreview = isRefinedCardPreview || isV3CardPreview;
     const isMobile = useIsMobile();
-    const [view, setView] = useState<ProductView>(
-        isCardPreview ? 'cards' : 'table',
-    );
+    const [view, setView] = useState<ProductView>('table');
 
     useEffect(() => {
-        if (isCardPreview) {
-            return;
-        }
-
         const storedView = window.localStorage.getItem(productViewStorageKey);
 
         if (isProductView(storedView)) {
             setView(storedView);
         }
-    }, [isCardPreview]);
+    }, []);
 
     const changeView = (nextView: ProductView) => {
         setView(nextView);
         window.localStorage.setItem(productViewStorageKey, nextView);
     };
-    const visibleView: ProductView = isCardPreview
-        ? 'cards'
-        : (isMobile && view === 'table') || (!isMobile && view === 'compact')
-          ? 'cards'
-          : view;
+    const visibleView: ProductView =
+        (isMobile && view === 'table') || (!isMobile && view === 'compact')
+            ? 'cards'
+            : view;
     const [filterValues, setFilterValues] = useState<ProductFilterValues>({
         search: filters.search,
         category: filters.category?.toString() ?? 'all',
@@ -1346,7 +1101,7 @@ export default function ProductsIndex({
         }
 
         const timeout = window.setTimeout(() => {
-            router.get(indexUrl, filterValues, {
+            router.get(productsIndex.url(), filterValues, {
                 preserveScroll: true,
                 preserveState: true,
                 replace: true,
@@ -1441,23 +1196,13 @@ export default function ProductsIndex({
 
     return (
         <>
-            <Head
-                title={
-                    isV3CardPreview
-                        ? 'Cards v3 — Produtos'
-                        : isRefinedCardPreview
-                          ? 'Cards refinados — Produtos'
-                          : 'Produtos'
-                }
-            />
+            <Head title="Produtos" />
 
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
                 <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                     <div className="grid gap-3">
                         <p className="text-xs font-semibold tracking-[0.22em] text-highlight uppercase">
-                            {isCardPreview
-                                ? 'Painel de distribuição / revisão visual'
-                                : 'Painel de distribuição / catálogo'}
+                            Painel de distribuição / catálogo
                         </p>
                         <div className="flex flex-wrap items-center gap-3">
                             <h1 className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
@@ -1468,29 +1213,10 @@ export default function ProductsIndex({
                                     .toString()
                                     .padStart(2, '0')}
                             </span>
-                            {isRefinedCardPreview && (
-                                <Badge
-                                    variant="outline"
-                                    className="rounded-full font-mono text-[10px] tracking-[0.12em] uppercase"
-                                >
-                                    Card v2
-                                </Badge>
-                            )}
-                            {isV3CardPreview && (
-                                <Badge
-                                    variant="outline"
-                                    className="rounded-full font-mono text-[10px] tracking-[0.12em] uppercase"
-                                >
-                                    Card v3
-                                </Badge>
-                            )}
                         </div>
                         <p className="max-w-xl text-base leading-7 text-muted-foreground">
-                            {isV3CardPreview
-                                ? 'Foto em cima e leitura em Z: identificação, estoque, grade e sacos no mesmo padrão do catálogo.'
-                                : isRefinedCardPreview
-                                  ? 'Foto, identificação, grade e estoque em uma linha de leitura única, no padrão das listas de catálogo.'
-                                  : 'A identidade de cada peça fica aqui, com o tipo de grade e o estoque em sacos.'}
+                            A identidade de cada peça fica aqui, com o tipo de
+                            grade e o estoque em sacos.
                         </p>
                     </div>
                     <Button asChild size="lg" className="w-full sm:w-fit">
@@ -1565,54 +1291,52 @@ export default function ProductsIndex({
 
                 {products.data.length > 0 ? (
                     <>
-                        {!isCardPreview && (
-                            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                                <p className="hidden text-sm text-muted-foreground md:block">
-                                    Escolha como visualizar seu catálogo.
-                                </p>
-                                <ToggleGroup
-                                    type="single"
-                                    value={visibleView}
-                                    onValueChange={(value) => {
-                                        if (isProductView(value)) {
-                                            changeView(value);
-                                        }
-                                    }}
-                                    variant="outline"
-                                    size="sm"
-                                    aria-label="Escolher visualização dos produtos"
-                                    className="w-full md:w-fit"
-                                >
-                                    {!isMobile && (
-                                        <ToggleGroupItem
-                                            value="table"
-                                            aria-label="Visualização em tabela"
-                                            className="flex-1 px-3 data-[state=on]:bg-secondary md:flex-none"
-                                        >
-                                            <TableIcon />
-                                            Tabela
-                                        </ToggleGroupItem>
-                                    )}
+                        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                            <p className="hidden text-sm text-muted-foreground md:block">
+                                Escolha como visualizar seu catálogo.
+                            </p>
+                            <ToggleGroup
+                                type="single"
+                                value={visibleView}
+                                onValueChange={(value) => {
+                                    if (isProductView(value)) {
+                                        changeView(value);
+                                    }
+                                }}
+                                variant="outline"
+                                size="sm"
+                                aria-label="Escolher visualização dos produtos"
+                                className="w-full md:w-fit"
+                            >
+                                {!isMobile && (
                                     <ToggleGroupItem
-                                        value="cards"
-                                        aria-label="Visualização em cards"
+                                        value="table"
+                                        aria-label="Visualização em tabela"
                                         className="flex-1 px-3 data-[state=on]:bg-secondary md:flex-none"
                                     >
-                                        <RowsIcon />
-                                        Cards
+                                        <TableIcon />
+                                        Tabela
                                     </ToggleGroupItem>
-                                    {isMobile && (
-                                        <ToggleGroupItem
-                                            value="compact"
-                                            aria-label="Visualização com 2 cards por linha"
-                                            className="flex-1 px-3 data-[state=on]:bg-secondary md:flex-none"
-                                        >
-                                            <SquaresFourIcon />2 por linha
-                                        </ToggleGroupItem>
-                                    )}
-                                </ToggleGroup>
-                            </div>
-                        )}
+                                )}
+                                <ToggleGroupItem
+                                    value="cards"
+                                    aria-label="Visualização em cards"
+                                    className="flex-1 px-3 data-[state=on]:bg-secondary md:flex-none"
+                                >
+                                    <RowsIcon />
+                                    Cards
+                                </ToggleGroupItem>
+                                {isMobile && (
+                                    <ToggleGroupItem
+                                        value="compact"
+                                        aria-label="Visualização com 2 cards por linha"
+                                        className="flex-1 px-3 data-[state=on]:bg-secondary md:flex-none"
+                                    >
+                                        <SquaresFourIcon />2 por linha
+                                    </ToggleGroupItem>
+                                )}
+                            </ToggleGroup>
+                        </div>
 
                         {visibleView === 'compact' ? (
                             <section
@@ -1632,36 +1356,16 @@ export default function ProductsIndex({
                             </section>
                         ) : visibleView === 'cards' ? (
                             <section
-                                data-testid={
-                                    isV3CardPreview
-                                        ? 'product-cards-v3'
-                                        : isRefinedCardPreview
-                                          ? 'product-cards-refined'
-                                          : 'product-cards'
-                                }
-                                className={cn(
-                                    'grid gap-4',
-                                    isRefinedCardPreview
-                                        ? 'gap-3 lg:grid-cols-2'
-                                        : isV3CardPreview
-                                          ? 'gap-4 sm:grid-cols-2 xl:grid-cols-3'
-                                          : 'gap-5 sm:grid-cols-2 xl:grid-cols-3',
-                                )}
-                                aria-label={
-                                    isV3CardPreview
-                                        ? 'Produtos cadastrados em cards v3'
-                                        : isRefinedCardPreview
-                                          ? 'Produtos cadastrados em cards refinados'
-                                          : 'Produtos cadastrados'
-                                }
+                                data-testid="product-cards"
+                                className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+                                aria-label="Produtos cadastrados"
                             >
                                 {products.data.map((product) => (
-                                    <ProductCard
+                                    <ProductCardV3
                                         key={product.id}
                                         product={product}
                                         onDelete={setProductToDelete}
                                         onOpenGallery={openProductGallery}
-                                        variant={cardVariant}
                                     />
                                 ))}
                             </section>

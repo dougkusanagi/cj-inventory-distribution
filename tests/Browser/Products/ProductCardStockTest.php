@@ -10,9 +10,9 @@ beforeEach(function (): void {
     Vite::useHotFile(storage_path('framework/testing-hot-file'));
 });
 
-it('shows stock first and keeps secondary details behind an explicit action', function () {
+it('shows stock first and shows the product note when staff open it', function () {
     $product = Product::factory()->create([
-        'name' => 'Calça V5 para estoque',
+        'name' => 'Calça de reposição',
         'notes' => 'Separar por tonalidade',
     ]);
     $product->update(['stock_offer_type' => StockOfferType::Replenishment]);
@@ -25,16 +25,14 @@ it('shows stock first and keeps secondary details behind an explicit action', fu
     ]);
     $this->actingAs(User::factory()->create());
 
-    visit(route('products.card-preview-v5', [], false))
+    visit(route('products.index', [], false))
         ->resize(390, 844)
-        ->assertPresent('[data-testid="product-card-v5"]')
+        ->assertPresent('[data-testid="product-card-v3"]')
         ->assertSee($product->name)
         ->assertSee('4 peças')
-        ->assertSee('1 saco livre')
-        ->assertSee('38')
         ->assertDontSee('Separar por tonalidade')
-        ->click('button:has-text("Detalhes")')
+        ->click('button[aria-label="Ver observação de Calça de reposição"]')
         ->assertSee('Separar por tonalidade')
-        ->assertSee('Disponível · 4 peças')
+        ->assertSee('Disponível')
         ->assertNoJavaScriptErrors();
 });

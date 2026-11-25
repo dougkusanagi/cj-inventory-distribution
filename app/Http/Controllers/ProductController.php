@@ -40,26 +40,6 @@ class ProductController extends Controller
         return $this->productsIndex($request);
     }
 
-    public function cardPreview(Request $request): Response
-    {
-        return $this->productsIndex($request, 'products/card-preview');
-    }
-
-    public function cardPreviewV3(Request $request): Response
-    {
-        return $this->productsIndex($request, 'products/card-preview-v3');
-    }
-
-    public function cardPreviewV4(Request $request): Response
-    {
-        return $this->productsIndex($request, 'products/cards-v4');
-    }
-
-    public function cardPreviewV5(Request $request): Response
-    {
-        return $this->productsIndex($request, 'products/cards-v5');
-    }
-
     /**
      * Display the product creation form.
      */
@@ -143,7 +123,7 @@ class ProductController extends Controller
         return to_route('products.index');
     }
 
-    private function productsIndex(Request $request, string $component = 'products/index'): Response
+    private function productsIndex(Request $request): Response
     {
         Gate::authorize('viewAny', Product::class);
 
@@ -210,7 +190,7 @@ class ProductController extends Controller
             ->withQueryString()
             ->through(fn (Product $product): array => ProductResource::make($product)->resolve());
 
-        return Inertia::render($component, [
+        return Inertia::render('products/index', [
             'products' => [
                 'data' => $products->items(),
                 'links' => $products->linkCollection()->toArray(),

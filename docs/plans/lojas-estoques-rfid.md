@@ -126,7 +126,7 @@ no Laravel. RFID só interno não exige GS1; etiquetar com GTIN exige.
 | 0 | Integrar `feat/quadro-producao`, implantar e colocar o painel em uso (problema 1) | — |
 | 1 | Cadastro de lojas, `store_id` no pedido (o nome digitado vira cópia histórica) e relatório "para onde vão as peças" (problema 4) | 0 |
 | 2 | Acesso das lojas: perfil Loja, login pelo WhatsApp, link de acesso, passkey, catálogo atrás do login (problemas 2, 3 e 5) | 1 |
-| 3 | Limpeza: remover as rotas e a tela de experimento dos cards (problema 6) | 0 |
+| 3 | Limpeza das prévias experimentais de cards (implementada) | 0 |
 | 4 | ADR de identidade: SKU pai/aparência/tamanho (problema 8) | — |
 | 5 | Ficha técnica (implementada) | 0 |
 | 6 | Variantes com SKU no produto (problema 8) | 4 |
@@ -187,3 +187,8 @@ A etapa 1 foi implementada na branch `feat/cadastro-lojas`. A associação dos
 pedidos e a apuração por destino seguem o [ADR 0038](../adr/0038-identidade-da-loja-nos-pedidos.md).
 O `composer ci:verify` passou com 478 testes de aplicação e 172 de navegador.
 A migration de lojas foi aplicada, revertida e reaplicada em SQLite.
+
+A etapa 3 foi implementada em `feat/remover-previas-cards`. As rotas de
+prévia foram removidas e os testes de busca e estoque passaram a usar
+a listagem oficial de produtos. O acesso das lojas segue em proposta.
+O `composer ci:verify` passou com 478 testes de aplicação e 172 de navegador.

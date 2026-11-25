@@ -49,18 +49,18 @@ it('shows the grade type, commercial line, and category in product cards and tab
         ->assertNoJavaScriptErrors();
 });
 
-it('renders the refined product card preview with compact stock details', function () {
+it('renders compact product cards with stock details on mobile', function () {
     $user = User::factory()->create();
-    $category = Category::factory()->create(['name' => 'Card refined category']);
+    $category = Category::factory()->create(['name' => 'Calças femininas']);
     $product = Product::factory()
         ->inCategory($category)
         ->slim()
         ->create([
-            'name' => 'Produto no card refinado',
+            'name' => 'Calça em card compacto',
             'model' => '9999',
             'notes' => 'Observação curta para comparação visual.',
         ]);
-    $product->addMedia(UploadedFile::fake()->image('refined-card.jpg', 800, 1000))
+    $product->addMedia(UploadedFile::fake()->image('calca-compacta.jpg', 800, 1000))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
     $product->update(['stock_offer_type' => StockOfferType::BrokenGrade]);
     $volume = $product->stockVolumes()->create(['total_quantity' => 24]);
@@ -70,24 +70,26 @@ it('renders the refined product card preview with compact stock details', functi
         ['size' => '40', 'sort_order' => 2, 'is_active' => true, 'quantity' => 8],
     ]);
 
+    Product::factory()->create(['name' => 'Bermuda em card compacto']);
+
     $this->actingAs($user);
 
-    visit(route('products.card-preview', [], false))
+    visit(route('products.index', [], false))
         ->resize(390, 844)
         ->assertScript('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
-        ->assertPresent('[data-testid="product-cards-refined"]')
-        ->assertPresent('[data-testid="product-card-refined"]')
-        ->assertScript('document.querySelector(\'[data-testid="product-card-refined"]\').getBoundingClientRect().height < 520')
-        ->assertSee('Produto no card refinado')
+        ->click('button[aria-label="Visualização com 2 cards por linha"]')
+        ->assertPresent('[data-testid="product-cards-compact"]')
+        ->assertCount('[data-testid="product-card-compact"]', 2)
+        ->assertScript("(() => { const [first, second] = document.querySelectorAll('[data-testid=\"product-card-compact\"]'); return first.offsetTop === second.offsetTop && first.offsetLeft !== second.offsetLeft; })()")
+        ->assertSee('Calça em card compacto')
         ->assertSee('Mod. 9999')
         ->assertSee('Grade Furada')
         ->assertSee('Slim')
-        ->assertSee('Card refined category')
+        ->assertSee('Calças femininas')
         ->assertSee('24')
-        ->assertSee('Sacos disponíveis')
-        ->assertPresent('a[aria-label="Editar Produto no card refinado"]')
+        ->assertSee('Disponível')
+        ->assertPresent('a[aria-label="Editar Calça em card compacto"]')
         ->assertMissing('table[aria-label="Produtos cadastrados"]')
-        ->assertMissing('button[aria-label="Visualização em cards"]')
         ->assertNoJavaScriptErrors();
 });
 
@@ -119,7 +121,7 @@ it('filters active and inactive products on desktop and resets the mobile filter
         ->assertNoJavaScriptErrors();
 });
 
-it('renders the v3 product card preview with the catalog pattern', function () {
+it('renders the product card with the catalog pattern', function () {
     $user = User::factory()->create();
     $category = Category::factory()->create(['name' => 'Card v3 category']);
     $product = Product::factory()
@@ -144,10 +146,10 @@ it('renders the v3 product card preview with the catalog pattern', function () {
 
     $this->actingAs($user);
 
-    visit(route('products.card-preview-v3', [], false))
+    visit(route('products.index', [], false))
         ->resize(390, 844)
         ->assertScript('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
-        ->assertPresent('[data-testid="product-cards-v3"]')
+        ->assertPresent('[data-testid="product-cards"]')
         ->assertPresent('[data-testid="product-card-v3"]')
         ->assertScript('document.querySelector(\'[data-testid="product-card-v3"]\').getBoundingClientRect().height < 950')
         ->assertSee('Produto no card v3')
@@ -176,11 +178,10 @@ it('renders the v3 product card preview with the catalog pattern', function () {
         ->assertSee('Sacos em estoque')
         ->assertSee('Ver histórico de movimentações')
         ->assertSee('Estoque físico')
-        ->assertSee('Sacos disponíveis')
         ->assertPresent('button[aria-label="Excluir Produto no card v3"]')
-        ->assertMissing('[data-testid="product-card-refined"]')
+        ->assertVisible('[data-slot="drawer-content"]')
+        ->assertPresent('[data-testid="product-card-v3"]')
         ->assertMissing('table[aria-label="Produtos cadastrados"]')
-        ->assertMissing('button[aria-label="Visualização em cards"]')
         ->assertNoJavaScriptErrors();
 });
 
@@ -738,6 +739,7 @@ it('removes a product from the card actions after confirmation', function (bool 
     $page->click($compact ? 'button[aria-label="Visualização com 2 cards por linha"]' : 'button[aria-label="Visualização em cards"]');
 
     $page
+        ->screenshot(fullPage: false, filename: $compact ? 'produtos-cards-390' : 'produtos-cards-1440')
         ->click('button[aria-label="Ver mais informações de Produto removido pelo card"]')
         ->click('button[aria-label="Excluir Produto removido pelo card"]')
         ->assertSee('Excluir produto?')
