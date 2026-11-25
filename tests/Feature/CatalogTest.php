@@ -6,9 +6,12 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockOfferVolume;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
 
 test('renders database products with available stock in the public catalog', function () {
     CatalogSetting::factory()->create();

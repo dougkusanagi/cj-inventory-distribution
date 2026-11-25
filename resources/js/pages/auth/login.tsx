@@ -21,7 +21,7 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title="Entrar" />
 
-            <PasskeyVerify />
+            <PasskeyVerify separator="Ou continue com senha" />
 
             <Form
                 {...store.form()}
@@ -32,16 +32,18 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">E-mail</Label>
+                                <Label htmlFor="email">
+                                    E-mail ou WhatsApp
+                                </Label>
                                 <Input
                                     id="email"
-                                    type="email"
+                                    type="text"
                                     name="email"
                                     required
                                     autoFocus
                                     tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="nome@empresa.com"
+                                    autoComplete="username"
+                                    placeholder="E-mail ou WhatsApp com DDD"
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -92,7 +94,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         </div>
 
                         <p className="text-center text-sm leading-6 text-muted-foreground">
-                            O acesso é exclusivo para a equipe autorizada.
+                            Acesso para a equipe e vendedoras autorizadas.
                         </p>
                     </>
                 )}
@@ -108,6 +110,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Acesse a área da equipe',
-    description: 'Entre com seu e-mail corporativo e sua senha.',
+    title: 'Acesse sua conta',
+    description: 'Use sua chave de acesso ou entre com sua senha.',
 };

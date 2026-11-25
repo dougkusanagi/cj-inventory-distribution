@@ -104,7 +104,7 @@ test('the catalog tolerates a historically deleted category', function () {
     $product->stockVolumes()->create(['total_quantity' => 4]);
     $category->delete();
 
-    $this->get(route('home'))
+    $this->actingAs(User::factory()->create())->get(route('home'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('products.data.0.id', $product->id)

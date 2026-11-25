@@ -1,3 +1,4 @@
+import { show as showStoreAccount } from '@/routes/store-account';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     CheckIcon,
@@ -457,11 +458,13 @@ function CatalogCheckout({
     bag,
     unavailableVolumeIds,
     canPlaceOrder,
+    storeName,
     onOrderConfirmed,
 }: {
     bag: CatalogBagItem[];
     unavailableVolumeIds: number[];
     canPlaceOrder: boolean;
+    storeName: string | null;
     onOrderConfirmed: () => void;
 }) {
     const [checkoutResult, setCheckoutResult] = useState<{
@@ -570,53 +573,64 @@ function CatalogCheckout({
             onSubmit={submit}
             className="grid gap-4 border-t border-border p-4 sm:p-6"
         >
-            <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-2">
-                    <Label htmlFor="catalog-store-name">Loja</Label>
-                    <Input
-                        id="catalog-store-name"
-                        value={form.data.store_name}
-                        onChange={(event) =>
-                            form.setData('store_name', event.target.value)
-                        }
-                        placeholder="Nome da sua loja"
-                        autoComplete="organization"
-                        required
-                    />
-                    <InputError message={form.errors.store_name} />
+            {storeName ? (
+                <p className="text-sm">
+                    Loja <strong>{storeName}</strong>
+                </p>
+            ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-2">
+                        <Label htmlFor="catalog-store-name">Loja</Label>
+                        <Input
+                            id="catalog-store-name"
+                            value={form.data.store_name}
+                            onChange={(event) =>
+                                form.setData('store_name', event.target.value)
+                            }
+                            placeholder="Nome da sua loja"
+                            autoComplete="organization"
+                            required
+                        />
+                        <InputError message={form.errors.store_name} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="catalog-requester-name">
+                            Responsável
+                        </Label>
+                        <Input
+                            id="catalog-requester-name"
+                            value={form.data.requester_name}
+                            onChange={(event) =>
+                                form.setData(
+                                    'requester_name',
+                                    event.target.value,
+                                )
+                            }
+                            placeholder="Seu nome"
+                            autoComplete="name"
+                            required
+                        />
+                        <InputError message={form.errors.requester_name} />
+                    </div>
+                    <div className="grid gap-2 sm:col-span-2">
+                        <Label htmlFor="catalog-whatsapp">
+                            Seu WhatsApp (opcional)
+                        </Label>
+                        <Input
+                            id="catalog-whatsapp"
+                            type="tel"
+                            inputMode="tel"
+                            value={form.data.whatsapp}
+                            onChange={(event) =>
+                                form.setData('whatsapp', event.target.value)
+                            }
+                            placeholder="Ex.: 55 11 99999-9999"
+                            autoComplete="tel"
+                        />
+                        <InputError message={form.errors.whatsapp} />
+                    </div>
                 </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="catalog-requester-name">Responsável</Label>
-                    <Input
-                        id="catalog-requester-name"
-                        value={form.data.requester_name}
-                        onChange={(event) =>
-                            form.setData('requester_name', event.target.value)
-                        }
-                        placeholder="Seu nome"
-                        autoComplete="name"
-                        required
-                    />
-                    <InputError message={form.errors.requester_name} />
-                </div>
-                <div className="grid gap-2 sm:col-span-2">
-                    <Label htmlFor="catalog-whatsapp">
-                        Seu WhatsApp (opcional)
-                    </Label>
-                    <Input
-                        id="catalog-whatsapp"
-                        type="tel"
-                        inputMode="tel"
-                        value={form.data.whatsapp}
-                        onChange={(event) =>
-                            form.setData('whatsapp', event.target.value)
-                        }
-                        placeholder="Ex.: 55 11 99999-9999"
-                        autoComplete="tel"
-                    />
-                    <InputError message={form.errors.whatsapp} />
-                </div>
-            </div>
+            )}
 
             <InputError message={form.errors.volume_ids} />
             <InputError message={form.errors.order} />
@@ -665,6 +679,7 @@ export default function Catalog({
     lines,
     bag: bagStatus,
     canPlaceOrder,
+    storeName,
 }: {
     products: CatalogPagination;
     filters: {
@@ -678,6 +693,7 @@ export default function Catalog({
     lines: Array<{ value: string; label: string }>;
     bag: CatalogBagStatus;
     canPlaceOrder: boolean;
+    storeName: string | null;
 }) {
     const isMobile = useIsMobile();
     const [query, setQuery] = useState(filters.search);
@@ -1026,6 +1042,17 @@ export default function Catalog({
                             />
                         </a>
                         <div className="flex shrink-0 items-center gap-2">
+                            {storeName && (
+                                <Button
+                                    asChild
+                                    variant="ghost"
+                                    className="h-11"
+                                >
+                                    <Link href={showStoreAccount()}>
+                                        Minha loja
+                                    </Link>
+                                </Button>
+                            )}
                             <AppearanceToggleTab
                                 collapsed
                                 dropdownSide="bottom"
@@ -1587,6 +1614,7 @@ export default function Catalog({
                             bag={bag}
                             unavailableVolumeIds={unavailableVolumeIds}
                             canPlaceOrder={canPlaceOrder}
+                            storeName={storeName}
                             onOrderConfirmed={confirmOrder}
                         />
                     </DrawerContent>

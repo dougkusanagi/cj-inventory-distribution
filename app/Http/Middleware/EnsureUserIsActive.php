@@ -20,7 +20,7 @@ class EnsureUserIsActive
 
     private function ensureActive(Request $request): void
     {
-        if ($request->user() !== null && ! $request->user()->is_active) {
+        if ($request->user() !== null && ! $request->user()->hasActiveAccess()) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

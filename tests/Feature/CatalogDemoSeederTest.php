@@ -4,6 +4,7 @@ use App\Enums\ProductLine;
 use App\Enums\StockOfferType;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Database\Seeders\CatalogDemoSeeder;
 use Database\Seeders\FullSizeCatalogDemoSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -103,7 +104,7 @@ test('the complete size demo is repeatable and visible in the public catalog', f
 
     expect(Product::query()->where('code', 'DEMO-CJ-0009')->count())->toBe(1);
 
-    $this->get(route('catalog', ['search' => '34 a 46']))
+    $this->actingAs(User::factory()->create())->get(route('catalog', ['search' => '34 a 46']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->has('products.data', 1)

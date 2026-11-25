@@ -3,6 +3,7 @@
 use App\Enums\StockOfferType;
 use App\Models\Product;
 use App\Models\StockOfferVolume;
+use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the public catalog keeps unknown size quantities distinct from zero', function () {
@@ -22,7 +23,7 @@ test('the public catalog keeps unknown size quantities distinct from zero', func
         'quantity' => 0,
     ]);
 
-    $this->get(route('catalog'))
+    $this->actingAs(User::factory()->create())->get(route('catalog'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('catalog')
             ->where('products.data.0.volumes.0.pieces', 7)

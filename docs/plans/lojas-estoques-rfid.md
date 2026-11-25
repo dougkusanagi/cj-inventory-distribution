@@ -2,7 +2,7 @@
 
 Tipo: contínuo
 
-Relatório de 17/11/2026, atualizado em 23/11/2026. Reúne as sugestões de
+Relatório de 17/11/2026, atualizado em 25/11/2026. Reúne as sugestões de
 melhoria do sistema e a ordem proposta para as próximas evoluções. As decisões
 marcadas como "proposta" ainda precisam de aprovação do usuário e de ADR antes
 da implementação.
@@ -17,13 +17,13 @@ da implementação.
 - `cj-spec-sheet`: ficha técnica antiga, usada só como referência. A ficha
   foi implementada como módulo próprio (ver [ADR 0027](../adr/0027-ficha-tecnica-versionada.md)).
 
-## Problemas atuais
+## Problemas identificados
 
 | # | Problema | Onde | Gravidade |
 |---|---|---|---|
 | 1 | O painel de produção, a migração de etapas e os ADRs 0033–0036 estão em commits locais e passaram na validação completa. Faltam a integração e a implantação. | `feat/quadro-producao` | Alta |
-| 2 | O catálogo público (`/`) aceita pedidos de qualquer pessoa com o link e reserva sacos. Só há limite por IP e sessão. | `routes/web.php`, `CatalogOrderController` | Alta |
-| 3 | O login usa só e-mail (`fortify.username = email`) e o link de acesso só sai por e-mail. Vendedoras de loja provavelmente não usam e-mail. | `config/fortify.php`, `SendUserAccessLink` | Alta (bloqueia o acesso das lojas) |
+| 2 | O catálogo aceitava pedidos sem sessão. Resolvido na etapa 2 com autenticação obrigatória. | `routes/web.php`, `CatalogOrderController` | Alta |
+| 3 | O login interno usava e-mail. Resolvido para as lojas na etapa 2 com WhatsApp e convite. | `config/fortify.php`, `SendUserAccessLink` | Alta (bloqueia o acesso das lojas) |
 | 4 | A loja do pedido é texto livre (`orders.store_name`). Nomes com grafias diferentes viram lojas diferentes e os relatórios por loja ficam errados. | `StoreOrderRequest`, `catalog.tsx` | Média |
 | 5 | O nome e o WhatsApp da vendedora não ficam salvos: o formulário começa vazio em todo pedido. Resolvido pelo login das lojas. | `catalog.tsx` | Baixa |
 | 6 | Rotas de experimento `produtos/cards-v2` a `cards-v5` e `card-preview-page.tsx` (1.238 linhas) seguem no código de produção. | `routes/web.php`, `ProductController` | Baixa |
@@ -31,7 +31,7 @@ da implementação.
 | 8 | Não há um código de peça comum entre os sistemas: aqui `CJ-000123` com modelo opcional; no `catalogo`, SKU por tamanho. Lojas, Bling e RFID dependem disso. | Modelo de domínio | Estrutural |
 | 9 | Quantidades por tamanho no saco são opcionais. O estoque de uma loja precisa delas. | `StockOfferVolumeItem` | Estrutural |
 
-## Acesso das lojas (proposta)
+## Acesso das lojas (aprovado para o piloto)
 
 Pedido do usuário: cada loja com usuário (talvez o WhatsApp) e senha para
 entrar e fazer pedidos; senha talvez expirável e sem autopreenchimento do
@@ -67,8 +67,8 @@ Proposta:
   custo por mensagem e é uma integração externa nova; avaliar só se o link
   manual der trabalho demais.
 
-Dúvidas: quantas lojas e vendedoras existem; se as lojas são próprias,
-franquias ou revendedoras; se o catálogo sem login deve continuar visível.
+O piloto considera cerca de três lojas e exige login para consultar o
+catálogo. A equipe cadastrará as vendedoras autorizadas.
 
 ## Vários estoques (proposta)
 
@@ -125,7 +125,7 @@ no Laravel. RFID só interno não exige GS1; etiquetar com GTIN exige.
 |---|---|---|
 | 0 | Integrar `feat/quadro-producao`, implantar e colocar o painel em uso (problema 1) | — |
 | 1 | Cadastro de lojas, `store_id` no pedido (o nome digitado vira cópia histórica) e relatório "para onde vão as peças" (problema 4) | 0 |
-| 2 | Acesso das lojas: perfil Loja, login pelo WhatsApp, link de acesso, passkey, catálogo atrás do login (problemas 2, 3 e 5) | 1 |
+| 2 | Acesso das lojas (implementado, ADR 0040) | 1 |
 | 3 | Limpeza das prévias experimentais de cards (implementada) | 0 |
 | 4 | ADR de identidade: SKU pai/aparência/tamanho (problema 8) | — |
 | 5 | Ficha técnica (implementada) | 0 |
@@ -148,8 +148,8 @@ quando outra etapa precisar alterá-la.
 4. Quem integra com o Bling: só o `catalogo` ou também o inventário?
    Recomendação: um dono só.
 5. A grade por tamanho pode ser obrigatória no envio para a loja?
-6. O catálogo sem login continua visível só para consulta?
-7. Quantas lojas e vendedoras existem? (necessário antes da etapa 2)
+6. Resolvido no piloto. O catálogo exige login para consulta e pedido.
+7. O piloto considera cerca de três lojas. A equipe definirá as vendedoras no cadastro.
 
 ## Tentativas que falharam
 
@@ -190,5 +190,17 @@ A migration de lojas foi aplicada, revertida e reaplicada em SQLite.
 
 A etapa 3 foi implementada em `feat/remover-previas-cards`. As rotas de
 prévia foram removidas e os testes de busca e estoque passaram a usar
-a listagem oficial de produtos. O acesso das lojas segue em proposta.
+a listagem oficial de produtos.
 O `composer ci:verify` passou com 478 testes de aplicação e 172 de navegador.
+
+A etapa 2 segue o [ADR 0040](../adr/0040-acesso-das-lojas.md). No piloto,
+o administrador cadastra as vendedoras e envia os convites pelo WhatsApp.
+A etapa 4 continua pendente da definição de aparência.
+
+A validação local da etapa 2 passou nos 481 testes de aplicação e nas
+checagens de formatação, análise estática, TypeScript e build. A suíte de
+navegador passou em 175 de 176 cenários. O cenário de saída ainda esperava
+ver o catálogo após sair. A expectativa foi atualizada para a tela de login
+e os seis cenários de navegador de autenticação e acesso das lojas passaram
+na reexecução. A migração foi aplicada no PostgreSQL de testes e foi
+aplicada, revertida e reaplicada em SQLite descartável.

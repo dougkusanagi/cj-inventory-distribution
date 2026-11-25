@@ -6,6 +6,7 @@ use App\Actions\Stock\StockMutation;
 use App\Enums\OrderEventType;
 use App\Enums\OrderStatus;
 use App\Enums\StockOfferType;
+use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\StockOfferVolume;
 use App\Models\Store;
@@ -24,11 +25,23 @@ class CreateOrder
     /** @param array<string, mixed> $data */
     public function handle(array $data, ?User $actor = null): Order
     {
+        if ($actor?->role === UserRole::Store && isset($data['idempotency_key'])) {
+            $data['idempotency_key'] = hash('sha256', 'store-user:'.$actor->id.':'.$data['idempotency_key']);
+        }
+
         $idempotencyKey = $this->idempotencyKey($data);
         $payloadHash = $this->payloadHash($data);
 
         try {
             return StockMutation::run(function () use ($data, $actor, $idempotencyKey, $payloadHash): Order {
+                if ($actor?->role === UserRole::Store) {
+                    $currentSeller = User::query()->whereKey($actor->id)->sharedLock()->firstOrFail();
+                    abort_unless($currentSeller->role === UserRole::Store
+                        && $currentSeller->hasActiveAccess()
+                        && $currentSeller->store_id === $actor->store_id
+                        && $currentSeller->whatsapp === $actor->whatsapp, 403);
+                }
+
                 if ($idempotencyKey !== null) {
                     $existingOrder = Order::query()
                         ->where('idempotency_key', $idempotencyKey)
@@ -74,10 +87,14 @@ class CreateOrder
                     ]);
                 }
 
+                $store = $actor?->role === UserRole::Store
+                    ? $actor->store()->where('is_active', true)->sharedLock()->firstOrFail()
+                    : null;
+
                 $order = Order::create([
                     'code' => 'P-'.Str::random(18),
-                    'store_id' => Store::activeIdForName($data['store_name']),
-                    'store_name' => $data['store_name'],
+                    'store_id' => $store->id ?? Store::activeIdForName($data['store_name']),
+                    'store_name' => $store->name ?? $data['store_name'],
                     'requester_name' => $data['requester_name'],
                     'whatsapp' => $data['whatsapp'] ?? null,
                     'notes' => $data['notes'] ?? null,

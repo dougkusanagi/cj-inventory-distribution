@@ -9,6 +9,7 @@ import {
     ShieldCheckIcon,
     UserCircleIcon,
     UsersIcon,
+    StorefrontIcon,
     WarehouseIcon,
     ImagesIcon,
     FactoryIcon,
@@ -60,7 +61,12 @@ type ManagedUser = Pick<
     | 'is_active'
     | 'email_verified_at'
     | 'created_at'
-> & { production_stages: string[] };
+> & {
+    production_stages: string[];
+    whatsapp: string | null;
+    store_id: number | null;
+};
+type StoreOption = { id: number; name: string; is_active: boolean };
 type RoleOption = { value: UserRole; label: string };
 type Filters = { search: string; role: string; status: string };
 
@@ -69,6 +75,7 @@ const roleIcons = {
     stock: WarehouseIcon,
     marketing: ImagesIcon,
     production: FactoryIcon,
+    store: StorefrontIcon,
     modeling: PencilRulerIcon,
 };
 const roleDescriptions = {
@@ -76,6 +83,7 @@ const roleDescriptions = {
     stock: 'Opera produtos, estoque, pedidos e configurações do catálogo.',
     marketing:
         'Gerencia somente as fotos dos produtos e as próprias configurações de conta.',
+    store: 'Consulta o catálogo e os pedidos da própria loja.',
     production: 'Acompanha e envia lotes dos setores atribuídos.',
     modeling: 'Prepara fichas técnicas e consulta insumos.',
 };
@@ -84,11 +92,13 @@ function UserAccountDrawer({
     user,
     roles,
     productionStages,
+    stores,
     onClose,
 }: {
     user?: ManagedUser;
     roles: RoleOption[];
     productionStages: { value: string; label: string }[];
+    stores: StoreOption[];
     onClose: () => void;
 }) {
     const mobile = useIsMobile();
@@ -97,6 +107,8 @@ function UserAccountDrawer({
     const form = useForm({
         name: user?.name ?? '',
         email: user?.email ?? '',
+        whatsapp: user?.whatsapp ?? '',
+        store_id: user?.store_id?.toString() ?? '',
         role: user?.role ?? ('marketing' as UserRole),
         is_active: user?.is_active ?? true,
         production_stages: user?.production_stages ?? ([] as string[]),
@@ -127,7 +139,9 @@ function UserAccountDrawer({
                     <DrawerDescription>
                         {user
                             ? 'Atualize os dados e o perfil de acesso da pessoa.'
-                            : 'A pessoa receberá um link por e-mail para definir a própria senha.'}
+                            : form.data.role === 'store'
+                              ? 'Depois de criar a conta, gere o convite para enviar pelo WhatsApp.'
+                              : 'A pessoa receberá um link por e-mail para definir a própria senha.'}
                     </DrawerDescription>
                 </DrawerHeader>
                 <form
@@ -152,7 +166,11 @@ function UserAccountDrawer({
                             <InputError message={form.errors.name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="account-email">E-mail</Label>
+                            <Label htmlFor="account-email">
+                                {form.data.role === 'store'
+                                    ? 'E-mail (opcional)'
+                                    : 'E-mail'}
+                            </Label>
                             <Input
                                 id="account-email"
                                 name="email"
@@ -162,12 +180,12 @@ function UserAccountDrawer({
                                 onChange={(event) =>
                                     form.setData('email', event.target.value)
                                 }
-                                required
+                                required={form.data.role !== 'store'}
                                 maxLength={255}
                                 disabled={form.processing}
                             />
                             <InputError message={form.errors.email} />
-                            {user && (
+                            {user && form.data.role !== 'store' && (
                                 <p className="text-sm text-muted-foreground">
                                     Se o e-mail mudar, será necessário confirmar
                                     o novo endereço.
@@ -185,11 +203,18 @@ function UserAccountDrawer({
                                     form.setData('role', value as UserRole)
                                 }
                                 disabled={form.processing || ownAccount}
-                                options={roles.map((role) => ({
-                                    value: role.value,
-                                    label: role.label,
-                                    icon: roleIcons[role.value],
-                                }))}
+                                options={roles
+                                    .filter(
+                                        (role) =>
+                                            !user ||
+                                            (user.role === 'store') ===
+                                                (role.value === 'store'),
+                                    )
+                                    .map((role) => ({
+                                        value: role.value,
+                                        label: role.label,
+                                        icon: roleIcons[role.value],
+                                    }))}
                             />
                             <p className="text-sm text-muted-foreground">
                                 {ownAccount
@@ -198,6 +223,66 @@ function UserAccountDrawer({
                             </p>
                             <InputError message={form.errors.role} />
                         </div>
+                        {form.data.role === 'store' && (
+                            <div className="grid gap-4">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="account-whatsapp">
+                                        WhatsApp com DDD
+                                    </Label>
+                                    <Input
+                                        id="account-whatsapp"
+                                        type="tel"
+                                        autoComplete="tel"
+                                        required
+                                        value={form.data.whatsapp}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'whatsapp',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                    <InputError
+                                        message={form.errors.whatsapp}
+                                    />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="account-store">Loja</Label>
+                                    <Select
+                                        required
+                                        value={form.data.store_id}
+                                        onValueChange={(value) =>
+                                            form.setData('store_id', value)
+                                        }
+                                    >
+                                        <SelectTrigger id="account-store">
+                                            <SelectValue placeholder="Selecione a loja" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {stores
+                                                .filter(
+                                                    (store) =>
+                                                        store.is_active ||
+                                                        store.id ===
+                                                            user?.store_id,
+                                                )
+                                                .map((store) => (
+                                                    <SelectItem
+                                                        key={store.id}
+                                                        value={String(store.id)}
+                                                    >
+                                                        {store.name}
+                                                    </SelectItem>
+                                                ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError
+                                        message={form.errors.store_id}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                         {form.data.role === 'production' && (
                             <fieldset className="grid gap-3">
                                 <legend className="font-medium">
@@ -244,12 +329,18 @@ function UserAccountDrawer({
                             disabled={form.processing}
                             className="h-11"
                         >
-                            {user ? <FloppyDiskIcon /> : <EnvelopeSimpleIcon />}
+                            {user || form.data.role === 'store' ? (
+                                <FloppyDiskIcon />
+                            ) : (
+                                <EnvelopeSimpleIcon />
+                            )}
                             {form.processing
                                 ? 'Salvando...'
                                 : user
                                   ? 'Salvar alterações'
-                                  : 'Criar e enviar link'}
+                                  : form.data.role === 'store'
+                                    ? 'Criar conta'
+                                    : 'Criar e enviar link'}
                         </Button>
                         <Button
                             type="button"
@@ -272,15 +363,20 @@ export default function UsersIndex({
     filters,
     roles,
     productionStages,
+    stores,
 }: {
     users: Paginated<ManagedUser> & { total: number };
     filters: Filters;
     roles: RoleOption[];
     productionStages: { value: string; label: string }[];
+    stores: StoreOption[];
 }) {
     const { auth, errors } = usePage().props;
     const [editor, setEditor] = useState<{ user?: ManagedUser } | null>(null);
     const [accessChange, setAccessChange] = useState<ManagedUser | null>(null);
+    const [invite, setInvite] = useState<{ id: number; url: string } | null>(
+        null,
+    );
     const [busy, setBusy] = useState<number | null>(null);
     const [search, setSearch] = useState(filters.search);
     const [role, setRole] = useState(filters.role || 'all');
@@ -295,10 +391,19 @@ export default function UsersIndex({
     };
     const sendLink = (user: ManagedUser) => {
         setBusy(user.id);
+        setInvite(null);
         router.post(
             accessLink.url(user.id),
             {},
-            { preserveScroll: true, onFinish: () => setBusy(null) },
+            {
+                preserveScroll: true,
+                onFlash: (flash) => {
+                    if (typeof flash.storeInvite === 'string') {
+                        setInvite({ id: user.id, url: flash.storeInvite });
+                    }
+                },
+                onFinish: () => setBusy(null),
+            },
         );
     };
     const hasFilters =
@@ -336,7 +441,7 @@ export default function UsersIndex({
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Nome ou e-mail"
+                            placeholder="Nome, e-mail ou WhatsApp"
                         />
                     </div>
                     <div className="grid gap-2">
@@ -436,7 +541,7 @@ export default function UsersIndex({
                                         </Badge>
                                     </div>
                                     <p className="text-sm break-all text-muted-foreground">
-                                        {user.email}
+                                        {user.whatsapp ?? user.email}
                                     </p>
                                 </div>
                                 <div className="col-span-2 row-start-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:flex">
@@ -459,12 +564,14 @@ export default function UsersIndex({
                                             !user.is_active || busy !== null
                                         }
                                         onClick={() => sendLink(user)}
-                                        aria-label={`Enviar link para ${user.name}`}
+                                        aria-label={`${user.role === 'store' ? 'Gerar convite' : 'Enviar link'} para ${user.name}`}
                                     >
                                         <EnvelopeSimpleIcon />
                                         {busy === user.id
                                             ? 'Enviando...'
-                                            : 'Enviar link'}
+                                            : user.role === 'store'
+                                              ? 'Gerar convite'
+                                              : 'Enviar link'}
                                     </Button>
                                 </div>
                                 <DropdownMenu>
@@ -502,12 +609,29 @@ export default function UsersIndex({
                                         (option) => option.value === user.role,
                                     )?.label ?? 'Sem perfil'}
                                 </span>
-                                <span>
-                                    {user.email_verified_at
-                                        ? 'E-mail confirmado'
-                                        : 'Aguardando confirmação do e-mail'}
-                                </span>
+                                {user.role !== 'store' && (
+                                    <span>
+                                        {user.email_verified_at
+                                            ? 'E-mail confirmado'
+                                            : 'Aguardando confirmação do e-mail'}
+                                    </span>
+                                )}
                             </div>
+                            {invite?.id === user.id && user.is_active && (
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    className="h-11"
+                                >
+                                    <a
+                                        href={invite.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        Abrir WhatsApp
+                                    </a>
+                                </Button>
+                            )}
                         </Card>
                     ))}
                     {users.data.length === 0 && (
@@ -529,6 +653,7 @@ export default function UsersIndex({
                     user={editor.user}
                     roles={roles}
                     productionStages={productionStages}
+                    stores={stores}
                     onClose={() => setEditor(null)}
                 />
             )}
@@ -558,6 +683,8 @@ export default function UsersIndex({
                         {
                             name: accessChange.name,
                             email: accessChange.email,
+                            whatsapp: accessChange.whatsapp,
+                            store_id: accessChange.store_id,
                             role: accessChange.role,
                             is_active: !accessChange.is_active,
                             production_stages: accessChange.production_stages,

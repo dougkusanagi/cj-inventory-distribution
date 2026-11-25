@@ -3,12 +3,13 @@ export type UserRole =
     | 'stock'
     | 'marketing'
     | 'production'
-    | 'modeling';
+    | 'modeling'
+    | 'store';
 
 export type User = {
     id: number;
     name: string;
-    email: string;
+    email: string | null;
     role: UserRole | null;
     is_active: boolean;
     avatar?: string;

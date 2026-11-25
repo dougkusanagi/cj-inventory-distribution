@@ -17,7 +17,7 @@ class UpdateUserAccount
         private readonly SyncProductionStages $syncProductionStages,
     ) {}
 
-    /** @param array{name: string, email: string, role: string, is_active: bool|int|string, production_stages?: array<int, string>} $data */
+    /** @param array{name: string, email: string|null, whatsapp?: string|null, store_id?: int|null, role: string, is_active: bool|int|string, production_stages?: array<int, string>} $data */
     public function handle(User $user, array $data, User $actor): User
     {
         return DB::transaction(function () use ($user, $data, $actor): User {
@@ -31,24 +31,37 @@ class UpdateUserAccount
                 throw ValidationException::withMessages(['role' => 'Você não pode remover o próprio acesso de administrador.']);
             }
 
+            if (($lockedUser->role === UserRole::Store) !== ($role === UserRole::Store)) {
+                throw ValidationException::withMessages(['role' => 'Crie uma conta separada para trocar entre acesso de loja e acesso interno.']);
+            }
+
+            $whatsapp = $data['whatsapp'] ?? null;
+            $storeId = isset($data['store_id']) ? (int) $data['store_id'] : null;
+            $storeIdentityChanged = $lockedUser->whatsapp !== $whatsapp || $lockedUser->store_id !== $storeId;
             $stages = $role === UserRole::Production ? ($data['production_stages'] ?? []) : [];
             sort($stages);
             $previousStages = $lockedUser->productionStages()->orderBy('stage')->pluck('stage')->all();
-            $accessChanged = $lockedUser->role !== $role || $lockedUser->is_active !== $active || $lockedUser->email !== $data['email'] || $previousStages !== $stages;
+            $accessChanged = $lockedUser->role !== $role || $lockedUser->is_active !== $active || $lockedUser->email !== $data['email'] || $previousStages !== $stages || $storeIdentityChanged;
             if ($previousStages !== $stages) {
                 $this->syncProductionStages->handle($lockedUser, $stages);
             }
-            if ($accessChanged) {
+            if ($accessChanged && $lockedUser->email !== null) {
                 Password::broker()->deleteToken($lockedUser);
             }
             $lockedUser->fill(['name' => $data['name'], 'email' => $data['email']]);
             if ($lockedUser->isDirty('email')) {
                 $lockedUser->email_verified_at = null;
             }
-            $lockedUser->forceFill(['role' => $role, 'is_active' => $active]);
+            $lockedUser->forceFill(['role' => $role, 'is_active' => $active, 'whatsapp' => $whatsapp, 'store_id' => $storeId]);
             if ($accessChanged) {
+                $lockedUser->store_invite_hash = null;
                 $lockedUser->remember_token = Str::random(60);
             }
+            if ($storeIdentityChanged) {
+                $lockedUser->password = Str::password(64);
+                $lockedUser->passkeys()->delete();
+            }
+
             $lockedUser->save();
 
             if ($accessChanged && config('session.driver') === 'database') {

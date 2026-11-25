@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ProductLine;
+use App\Enums\UserRole;
 use App\Models\CatalogSetting;
 use App\Models\Category;
 use App\Models\Product;
@@ -99,6 +100,7 @@ class CatalogController extends Controller
                 ->values();
 
         return Inertia::render('catalog', [
+            'storeName' => $request->user()?->role === UserRole::Store ? $request->user()->store?->name : null,
             'products' => [
                 'data' => $products->items(),
                 'links' => $products->linkCollection()->toArray(),

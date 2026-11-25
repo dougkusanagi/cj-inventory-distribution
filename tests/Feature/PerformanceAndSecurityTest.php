@@ -71,6 +71,7 @@ test('product uploads reject excessive pixel dimensions before storing files', f
 });
 
 test('catalog order session limits also apply to requests spread over the hour', function () {
+    $this->actingAs(User::factory()->create());
     $this->freezeTime();
     $this->withCredentials()->withCookie(config('session.cookie'), Str::random(40));
     foreach (range(1, 10) as $attempt) {
@@ -83,6 +84,7 @@ test('catalog order session limits also apply to requests spread over the hour',
 });
 
 test('catalog order hourly IP limits survive session rotation', function () {
+    $this->actingAs(User::factory()->create());
     $this->freezeTime();
     foreach (range(1, 30) as $attempt) {
         session()->invalidate();

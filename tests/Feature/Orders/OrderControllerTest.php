@@ -175,7 +175,7 @@ test('catalog retries with the same idempotency key return the original order', 
         'idempotency_key' => 'retry-order-001',
     ];
 
-    $this->post(route('catalog-orders.store'), $payload)->assertRedirect();
+    $this->actingAs(User::factory()->create())->post(route('catalog-orders.store'), $payload)->assertRedirect();
     $firstOrder = Order::query()->sole();
 
     $this->post(route('catalog-orders.store'), $payload)->assertRedirect();

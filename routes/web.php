@@ -18,6 +18,7 @@ use App\Http\Controllers\StockEntryController;
 use App\Http\Controllers\StockExitController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\StockMovementReversalController;
+use App\Http\Controllers\StoreAccountController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\TechnicalSheetController;
 use App\Http\Controllers\UserController;
@@ -29,12 +30,22 @@ use App\Models\TechnicalSheet;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', CatalogController::class)->name('home');
-Route::get('catalog', CatalogController::class)->name('catalog');
+Route::get('/', CatalogController::class)->middleware('auth')->name('home');
+Route::get('catalog', CatalogController::class)->middleware('auth')->name('catalog');
 Route::get('novidades', ChangelogController::class)->name('changelog');
 Route::post('catalog/pedidos', CatalogOrderController::class)
-    ->middleware('throttle:catalog-orders')
+    ->middleware(['auth', 'throttle:catalog-orders'])
     ->name('catalog-orders.store');
+Route::get('convite/loja/{user}', [StoreAccountController::class, 'invite'])
+    ->middleware(['guest', 'signed:relative', 'throttle:10,1'])->name('store-account.invite');
+Route::post('convite/loja/{user}', [StoreAccountController::class, 'accept'])
+    ->middleware(['guest', 'signed:relative', 'throttle:10,1'])->name('store-account.accept');
+Route::get('minha-loja', [StoreAccountController::class, 'show'])
+    ->middleware('auth')->name('store-account.show');
+
+Route::get('minha-loja/confirmar-senha', [StoreAccountController::class, 'confirmPasskeys'])
+    ->middleware(['auth', 'password.confirm'])->name('store-account.confirm-passkeys');
+
 Route::inertia('design-system', 'design-system')->name('design-system');
 
 Route::middleware(['auth', 'verified', 'panel'])->prefix('painel')->group(function () {

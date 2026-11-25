@@ -56,7 +56,7 @@ it('links a catalog order to the active store and preserves the submitted name a
         'idempotency_key' => 'loja-sao-paulo-pedido',
     ];
 
-    $this->post(route('catalog-orders.store'), $payload)->assertSessionHasNoErrors();
+    $this->actingAs(User::factory()->create())->post(route('catalog-orders.store'), $payload)->assertSessionHasNoErrors();
     $order = Order::query()->sole();
     expect($order->store_id)->toBe($store->id)
         ->and($order->store_name)->toBe('loja são paulo')

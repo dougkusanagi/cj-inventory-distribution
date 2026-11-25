@@ -77,3 +77,5 @@ ADRs iniciais:
 - [0038 — Identidade da loja nos pedidos](0038-identidade-da-loja-nos-pedidos.md)
 
 - [0039 — Rastreabilidade do lote ao saco](0039-rastreabilidade-do-lote-ao-saco.md)
+
+- [0040 — Acesso das lojas](0040-acesso-das-lojas.md)

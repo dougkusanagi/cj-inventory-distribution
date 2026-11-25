@@ -28,7 +28,7 @@ class CatalogOrderController extends Controller
             ]);
         }
 
-        $order = $createOrder->handle($request->validated());
+        $order = $createOrder->handle($request->validated(), $request->user());
         Inertia::flash('checkout', [
             'orderCode' => $order->code,
             'whatsappUrl' => $buildOrderWhatsAppUrl->handle($order, $destination),

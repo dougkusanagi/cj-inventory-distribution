@@ -50,6 +50,7 @@ erDiagram
     StockOfferVolume ||--o{ StockOfferVolumeItem : contem
     Order ||--o{ OrderItem : contem
     Store o|--o{ Order : recebe
+    Store o|--o{ User : vincula
     OrderItem }o--|| StockOfferVolume : reserva
     Order ||--o{ OrderEvent : registra
     User ||--o{ OrderEvent : realiza
@@ -64,6 +65,10 @@ erDiagram
     User ||--o{ ProductionStageAssignment : responde
     AuditLog }o--|| AdministrativeEntity : audita
 ```
+
+O catálogo exige autenticação. Usuários com perfil Loja têm vínculo com
+`Store`. Esse vínculo define o destino do pedido e limita seu histórico em
+Minha loja. Veja o [ADR 0040](adr/0040-acesso-das-lojas.md).
 
 ## Painel de produção
 

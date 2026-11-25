@@ -40,7 +40,7 @@ it('logs in and logs out through the authenticated navigation', function () {
         ->click('@user-menu-button')
         ->assertPresent('@logout-button')
         ->click('@logout-button')
-        ->assertRoute('home')
-        ->assertSee('Reabasteça sua loja')
+        ->assertRoute('login')
+        ->assertSee('E-mail ou WhatsApp')
         ->assertNoJavaScriptErrors();
 });

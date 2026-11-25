@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Enums\UserRole;
+use App\Http\Responses\StoreAwareLoginResponse;
 use App\Models\User;
+use App\Support\WhatsAppNumber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,8 +16,13 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\Passkeys;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -31,6 +39,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->app->bind(LoginResponse::class, StoreAwareLoginResponse::class);
+        $this->app->bind(TwoFactorLoginResponse::class, StoreAwareLoginResponse::class);
+        $this->app->bind(PasskeyLoginResponse::class, StoreAwareLoginResponse::class);
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
@@ -41,12 +52,33 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureActions(): void
     {
+        Fortify::confirmPasswordsUsing(fn (User $user, ?string $password): bool => $password !== null && Hash::check($password, $user->password));
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
-        Fortify::authenticateUsing(function (Request $request): ?User {
-            $user = User::query()->where('email', $request->string('email')->toString())->where('is_active', true)->first();
+        Passkeys::authorizeLoginUsing(function (Request $request, PasskeyUser $user): bool {
+            if (! $user instanceof User) {
+                return false;
+            }
 
-            return $user !== null && Hash::check($request->string('password')->toString(), $user->password) ? $user : null;
+            if ($user->role === UserRole::Store) {
+                $request->merge(['remember' => false]);
+            }
+
+            return $user->hasActiveAccess();
+        });
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $identifier = $request->string('email')->trim()->lower()->toString();
+            $number = WhatsAppNumber::normalize($identifier);
+            $user = User::query()
+                ->where($number === null ? 'email' : 'whatsapp', $number ?? $identifier)
+                ->where('is_active', true)
+                ->first();
+
+            if ($user?->role === UserRole::Store) {
+                $request->merge(['remember' => false]);
+            }
+
+            return $user !== null && $user->hasActiveAccess() && Hash::check($request->string('password')->toString(), $user->password) ? $user : null;
         });
     }
 
@@ -89,7 +121,8 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $identifier = $request->string(Fortify::username())->trim()->lower()->toString();
+            $throttleKey = Str::transliterate((WhatsAppNumber::normalize($identifier) ?? $identifier).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
         });

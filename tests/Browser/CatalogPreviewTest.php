@@ -5,6 +5,7 @@ use App\Models\CatalogSetting;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockOfferVolume;
+use App\Models\User;
 use Database\Seeders\CatalogDemoSeeder;
 use Database\Seeders\FullSizeCatalogDemoSeeder;
 use Illuminate\Support\Facades\Vite;
@@ -13,6 +14,7 @@ beforeEach(function (): void {
     config(['inertia.ssr.enabled' => false]);
     Vite::useHotFile(storage_path('framework/testing-hot-file'));
     $this->seed(CatalogDemoSeeder::class);
+    $this->actingAs(User::factory()->create());
 });
 
 it('replaces the starter home with a searchable catalog and never shows new grade offers', function () {

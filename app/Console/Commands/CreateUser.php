@@ -60,6 +60,7 @@ class CreateUser extends Command
         $role = select(
             label: 'Perfil de acesso',
             options: collect(UserRole::cases())
+                ->reject(fn (UserRole $role): bool => $role === UserRole::Store)
                 ->mapWithKeys(fn (UserRole $role): array => [$role->value => $role->label()])
                 ->all(),
             default: UserRole::Stock->value,

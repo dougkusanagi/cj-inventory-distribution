@@ -6,6 +6,9 @@ use App\Models\CatalogSetting;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockOfferVolume;
+use App\Models\User;
+
+beforeEach(fn () => $this->actingAs(User::factory()->create()));
 
 function catalogOrderVolume(): StockOfferVolume
 {

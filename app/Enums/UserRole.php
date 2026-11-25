@@ -8,6 +8,7 @@ enum UserRole: string
     case Stock = 'stock';
     case Marketing = 'marketing';
     case Production = 'production';
+    case Store = 'store';
     case Modeling = 'modeling';
 
     public function label(): string
@@ -17,6 +18,7 @@ enum UserRole: string
             self::Stock => 'Estoque',
             self::Marketing => 'Marketing',
             self::Production => 'Produção',
+            self::Store => 'Loja',
             self::Modeling => 'Modelagem',
         };
     }

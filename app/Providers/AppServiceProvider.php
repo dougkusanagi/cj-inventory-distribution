@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
 use App\Models\CatalogSetting;
 use App\Models\Category;
 use App\Models\CostItem;
@@ -49,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Gate::define('manageTechnicalCosts', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manageOwnInternalProfile', fn (User $user): bool => $user->role !== UserRole::Store);
 
         RateLimiter::for('catalog-orders', fn (Request $request): array => [
             Limit::perMinute(10)->by('catalog-minute:'.$request->ip()),

@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth'])->prefix('painel')->group(function () {
     Route::redirect('configuracoes', '/painel/configuracoes/perfil');
 
-    Route::get('configuracoes/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('configuracoes/perfil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('configuracoes/perfil', [ProfileController::class, 'edit'])->middleware('can:manageOwnInternalProfile')->name('profile.edit');
+    Route::patch('configuracoes/perfil', [ProfileController::class, 'update'])->middleware('can:manageOwnInternalProfile')->name('profile.update');
 });
 
 Route::middleware(['auth', 'verified', 'panel'])->prefix('painel')->group(function () {

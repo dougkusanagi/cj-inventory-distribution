@@ -120,7 +120,7 @@ menos um saco disponível com total positivo e não ser Grade Nova.
 mesmo com produto ativo e estoque positivo. A exclusão é aplicada
 na consulta real do backend. Veja o
 [plano de catálogo e pedidos](docs/CATALOGO-E-PEDIDOS.md), que também documenta
-categorias, Slim/Plus, pedidos, conferência e WhatsApp. A home lista o estoque
+categorias, Slim/Plus, pedidos, conferência e WhatsApp. A home exige login e lista o estoque
 persistido disponível, registra pedidos com reserva dos sacos e só então gera o
 link para abertura da mensagem no WhatsApp.
 
@@ -196,6 +196,17 @@ ignorando maiúsculas e espaços repetidos, e preserva o nome informado.
 Para corrigir um vínculo pendente, edite o pedido e informe o nome cadastrado.
 Pedidos sem correspondência continuam disponíveis pelo nome informado. As
 peças de pedidos finalizados sem vínculo aparecem em um total separado.
+
+### Acesso das lojas
+
+Em **Usuários**, o administrador escolhe o perfil **Loja**, informa o WhatsApp
+com DDD e vincula a loja. Use **Gerar convite** e **Abrir WhatsApp** para
+enviar o link à vendedora. O convite vale por 24 horas e é aceito uma vez.
+A vendedora cria uma senha e pode adicionar uma chave de acesso em **Minha
+loja**, onde consulta os pedidos da loja e pode sair da conta.
+
+O catálogo exige login. Em contas de loja, o pedido usa os dados do cadastro.
+Quando uma vendedora perde o acesso, seus pedidos permanecem no histórico.
 
 ## Desenvolvimento e testes
 

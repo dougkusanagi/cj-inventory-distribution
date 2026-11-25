@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,7 +23,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 /**
  * @property int $id
  * @property string $name
- * @property string $email
+ * @property string|null $email
+ * @property string|null $whatsapp
+ * @property int|null $store_id
+ * @property Store|null $store
+ * @property string|null $store_invite_hash
  * @property UserRole|null $role
  * @property bool $is_active
  * @property Carbon|null $email_verified_at
@@ -35,7 +40,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'store_invite_hash'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -62,7 +67,23 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function hasPanelAccess(): bool
     {
-        return $this->is_active && $this->role !== null;
+        return $this->is_active && $this->role !== null && $this->role !== UserRole::Store;
+    }
+
+    /** @return BelongsTo<Store, $this> */
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
+    }
+
+    public function hasActiveAccess(): bool
+    {
+        return $this->is_active && ($this->role !== UserRole::Store || $this->store()->where('is_active', true)->exists());
+    }
+
+    public function getPasskeyUsername(): string
+    {
+        return $this->email ?? $this->whatsapp ?? (string) $this->id;
     }
 
     public function canManageProductionStage(ProductionStage $stage): bool

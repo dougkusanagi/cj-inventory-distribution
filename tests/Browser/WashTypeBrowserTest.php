@@ -78,6 +78,7 @@ it('searches public catalog washes, combines filters, and clears every selection
         StockOfferVolume::factory()->for($product)->withTotal(8)->create();
     }
 
+    $this->actingAs(User::factory()->create());
     $page = visit(route('catalog', [], false))->resize($width, $height)
         ->assertCount('[data-testid="catalog-product"]', 5);
 
