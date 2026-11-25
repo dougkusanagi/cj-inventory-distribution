@@ -99,16 +99,17 @@ seu sistema de canais digitais e será integrada ao inventário/PCP.
 
 ## Integração com a loja online e adoção do SKU
 
-Até o fim de 2026, a operação usa os códigos atuais. Quando o inventário/PCP
-e a loja online forem integrados, o inventário/PCP gerará o novo SKU na
-elaboração da peça, por modelo/categoria, aparência (cor e lavagem) e
-tamanho. A loja receberá as peças com os SKUs definidos e seguirá usando
-o fluxo de pedido de estoque da fábrica.
+A loja online mantém seus SKUs independentes até o fim de 2026. O
+inventário/PCP pode preparar antes da integração a geração do novo SKU
+na elaboração da peça, por modelo/categoria, aparência (cor e lavagem)
+e tamanho. Com a integração em operação, a loja passa a receber as
+peças com esses SKUs e segue usando o fluxo de pedido de estoque da
+fábrica.
 
 A conferência das referências antigas e um piloto de elaboração, pedido e
 recebimento precedem a adoção em operação. A migração pode avançar à medida
 que a equipe confirmar os vínculos. Veja o
-[ADR 0041](../adr/0041-identidade-das-pecas-na-integracao.md).
+[ADR 0042](../adr/0042-skus-independentes-da-loja-online.md).
 
 ## RFID (etapa posterior)
 
@@ -126,13 +127,13 @@ como proposta separada para expedição e recebimento.
 | 1 | Cadastro de lojas, `store_id` no pedido (o nome digitado vira cópia histórica) e relatório "para onde vão as peças" (problema 4) | 0 |
 | 2 | Acesso das lojas (implementado, ADR 0040) | 1 |
 | 3 | Limpeza das prévias experimentais de cards (implementada) | 0 |
-| 4 | Identidade das peças na integração (decidida no ADR 0041) | — |
+| 4 | Identidade das peças na integração (decidida no ADR 0042) | — |
 | 5 | Ficha técnica (implementada) | 0 |
 | 6 | Preparar a geração de SKU por variante na elaboração da peça | 4 |
 | 7 | Locais de estoque, remessas, recebimento e contagem pela loja (problema 9) | 2, 6 |
 | 8 | Vendas por loja (Bling ou caixa) e conferência completa | 7 |
 | 9 | Etiquetas QR/código de barras em lotes e sacos | 0 |
-| 10 | Integrar a loja online ao inventário/PCP e adotar o novo SKU em operação depois de 2026 | 4, 6 |
+| 10 | Integrar a loja online ao inventário/PCP e trocar os SKUs da loja online depois de 2026 | 4, 6 |
 | 11 | RFID para acompanhar as movimentações internas na loja | 10 |
 
 O problema 7 (telas grandes) não tem etapa própria: cada tela é dividida
@@ -195,10 +196,11 @@ O `composer ci:verify` passou com 478 testes de aplicação e 172 de navegador.
 A etapa 2 segue o [ADR 0040](../adr/0040-acesso-das-lojas.md). No piloto,
 o administrador cadastra as vendedoras e envia os convites pelo WhatsApp.
 A etapa 4 foi registrada no
-[ADR 0041](../adr/0041-identidade-das-pecas-na-integracao.md). Antes de
+[ADR 0042](../adr/0042-skus-independentes-da-loja-online.md). Antes de
 implementar a integração, confira uma referência piloto e defina como o
 novo SKU acompanha a peça da elaboração ao recebimento na loja online.
-A troca em operação fica para a entrega da integração, depois de 2026.
+A troca de códigos na loja online fica para a entrega da integração,
+depois de 2026. A preparação no inventário/PCP pode avançar antes disso.
 
 A validação local da etapa 2 passou nos 481 testes de aplicação e nas
 checagens de formatação, análise estática, TypeScript e build. A suíte de

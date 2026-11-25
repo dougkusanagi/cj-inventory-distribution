@@ -81,3 +81,5 @@ ADRs iniciais:
 - [0040 — Acesso das lojas](0040-acesso-das-lojas.md)
 
 - [0041 — Identidade das peças na integração com a loja online](0041-identidade-das-pecas-na-integracao.md)
+
+- [0042 — SKUs independentes da loja online até a integração](0042-skus-independentes-da-loja-online.md)

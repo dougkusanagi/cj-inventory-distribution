@@ -1,6 +1,6 @@
 # ADR 0041 — Identidade das peças na integração com a loja online
 
-- Status: Aceito
+- Status: Substituído por [0042](0042-skus-independentes-da-loja-online.md)
 - Data: 2026-11-25
 
 ## Contexto

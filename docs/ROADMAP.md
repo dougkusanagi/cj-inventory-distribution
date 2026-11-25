@@ -19,11 +19,12 @@ finalizados por destino. Acesso das vendedoras, vários estoques, conferência
 com as lojas e RFID estão no
 [plano de lojas, estoques e RFID](plans/lojas-estoques-rfid.md).
 
-A loja online solicita estoque como quarta loja. Até o fim de 2026, a
-operação usa os códigos atuais. Na futura integração, o inventário/PCP
-gerará os novos SKUs na elaboração da peça e a loja online receberá os
-códigos já definidos. O RFID para movimentações internas na loja fica para
-uma etapa posterior. Veja o [ADR 0041](adr/0041-identidade-das-pecas-na-integracao.md).
+A loja online solicita estoque como quarta loja e mantém seus SKUs
+independentes até o fim de 2026. O inventário/PCP pode preparar o novo
+padrão antes da integração. Quando ela entrar em operação, a loja online
+passará a receber as peças com os SKUs gerados na elaboração pelo PCP.
+O RFID para movimentações internas na loja fica para uma etapa posterior.
+Veja o [ADR 0042](adr/0042-skus-independentes-da-loja-online.md).
 
 ## Catálogo e pedidos para lojistas — plano vigente
 
@@ -702,7 +703,7 @@ distribuição e produção.
 - Fazer integrações consumirem comandos idempotentes de entrada e saída, com
   identificador externo, origem, tentativas e reconciliação, em vez de gravarem
   diretamente nas tabelas de sacos.
-- Seguir o [ADR 0041](adr/0041-identidade-das-pecas-na-integracao.md) para
+- Seguir o [ADR 0042](adr/0042-skus-independentes-da-loja-online.md) para
   variantes e SKUs. Registrar as demais decisões de PCP, como unidades de
   medida, matérias-primas e ordens de produção, conforme a implementação.
 - Avaliar quando o estoque físico deverá existir independentemente de uma oferta
