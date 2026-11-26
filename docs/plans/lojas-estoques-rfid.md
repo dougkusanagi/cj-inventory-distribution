@@ -2,10 +2,10 @@
 
 Tipo: contínuo
 
-Relatório de 17/11/2026, atualizado em 25/11/2026. Reúne as sugestões de
-melhoria do sistema e a ordem proposta para as próximas evoluções. As decisões
-marcadas como "proposta" ainda precisam de aprovação do usuário e de ADR antes
-da implementação.
+Relatório de 17/11/2026, atualizado em 26/11/2026. Priorize colocar em uso
+o que já foi implementado e preparar o piloto de SKU e recebimento da loja
+online. As propostas de mudança de domínio ainda precisam de aprovação
+e ADR antes da implementação.
 
 ## Contexto
 
@@ -17,58 +17,59 @@ da implementação.
 - `cj-spec-sheet`: ficha técnica antiga, usada só como referência. A ficha
   foi implementada como módulo próprio (ver [ADR 0027](../adr/0027-ficha-tecnica-versionada.md)).
 
+## Ordem de prioridade
+
+O painel de lotes está implantado. Fichas técnicas versionadas, vínculo
+entre lote e saco, cadastro de lojas e acesso das vendedoras já têm
+implementação. Confirme a disponibilidade e o uso real de cada entrega
+para planejar a adoção.
+
+| # | Etapa | Resultado para avançar |
+|---|---|---|
+| 1 | Colocar a base em uso | Confirmar as fichas e a rastreabilidade no ambiente de uso. Orientar os responsáveis dos setores e ativar o acesso das vendedoras nas três lojas físicas do piloto após a entrega dessa funcionalidade. |
+| 2 | Preparar o SKU no inventário/PCP | Gerar o SKU na elaboração da variante e conferir as correspondências dos códigos antigos para um modelo, uma aparência e dois tamanhos. Esta etapa pode avançar em paralelo com a etapa 1. |
+| 3 | Validar a remessa e o recebimento manual | Definir onde contar as peças por tamanho. Validar pedido, envio, recebimento e divergência por SKU para a quarta loja. Começar pelo saldo da loja piloto e ampliar para outras lojas conforme o fluxo for confirmado. |
+| 4 | Integrar a loja online e adotar o novo SKU | Repetir o piloto com os dois sistemas em teste, conferir os identificadores dos anúncios e provar que um reenvio mantém o saldo correto. A troca dos SKUs próprios da loja online ocorre após 2026, quando a integração estiver pronta. |
+| 5 | Ampliar o planejamento da produção | Perto da fase do RFID, avaliar uma ordem de produção simples com produto, quantidade planejada, prazo e lotes vinculados. Priorizar capacidade, consumo real, perdas e custo realizado conforme os problemas observados na fábrica. |
+| 6 | Pilotar RFID nas movimentações internas | Com a integração e a adoção do SKU confirmadas, definir os movimentos a automatizar e validar as regras manualmente. Se houver etiqueta por peça, vincular um identificador único da unidade ao SKU. |
+
+Vendas por loja e conferência completa ficam em uma frente própria. Elas
+dependem do fluxo de recebimento e da fonte de dados de vendas de cada
+loja. QR ou código de barras pode ajudar a validar expedição e recebimento
+antes de comprar leitores RFID. A organização das telas grandes ocorre
+quando uma etapa precisar alterá-las.
+
+## Próximo passo
+
+Confirme onde as fichas, o vínculo entre lote e saco e o acesso das
+vendedoras já estão disponíveis. Combine com a fábrica e as lojas o início
+do uso. Em paralelo, selecione o modelo, a aparência e os dois tamanhos
+que serão usados no piloto de SKU.
+
 ## Problemas identificados
 
 | # | Problema | Onde | Gravidade |
 |---|---|---|---|
-| 1 | O painel de produção, a migração de etapas e os ADRs 0033–0036 estão em commits locais e passaram na validação completa. Faltam a integração e a implantação. | `feat/quadro-producao` | Alta |
-| 2 | O catálogo aceitava pedidos sem sessão. Resolvido na etapa 2 com autenticação obrigatória. | `routes/web.php`, `CatalogOrderController` | Alta |
-| 3 | O login interno usava e-mail. Resolvido para as lojas na etapa 2 com WhatsApp e convite. | `config/fortify.php`, `SendUserAccessLink` | Alta (bloqueia o acesso das lojas) |
-| 4 | A loja do pedido é texto livre (`orders.store_name`). Nomes com grafias diferentes viram lojas diferentes e os relatórios por loja ficam errados. | `StoreOrderRequest`, `catalog.tsx` | Média |
-| 5 | O nome e o WhatsApp da vendedora não ficam salvos: o formulário começa vazio em todo pedido. Resolvido pelo login das lojas. | `catalog.tsx` | Baixa |
-| 6 | Rotas de experimento `produtos/cards-v2` a `cards-v5` e `card-preview-page.tsx` (1.238 linhas) seguem no código de produção. | `routes/web.php`, `ProductController` | Baixa |
+| 1 | O painel de produção foi implantado. Confirme a disponibilidade das fichas e a adoção pelos responsáveis de cada setor. | [Plano da produção](painel-de-producao.md) | Alta |
+| 2 | O catálogo aceitava pedidos sem sessão. O acesso das lojas já foi implementado na branch `feat/acesso-lojas`. | [ADR 0040](../adr/0040-acesso-das-lojas.md) | Alta |
+| 3 | O login interno usava e-mail. A implementação do acesso das lojas incluiu WhatsApp e convite. | [ADR 0040](../adr/0040-acesso-das-lojas.md) | Alta |
+| 4 | A loja do pedido era texto livre. O cadastro e o vínculo nos pedidos já foram implementados. | [ADR 0038](../adr/0038-identidade-da-loja-nos-pedidos.md) | Média |
+| 5 | Nome e WhatsApp precisavam ser digitados em cada pedido. A conta vinculada à loja fornece esses dados. | [ADR 0040](../adr/0040-acesso-das-lojas.md) | Baixa |
+| 6 | As prévias experimentais de cards foram removidas nesta linha de trabalho. | `a8b6f0b` | Baixa |
 | 7 | Telas muito grandes: `products/index.tsx` (1.751 linhas), `catalog.tsx` (1.597), `product-photo-manager.tsx` (1.466), `product-form.tsx` (1.271), `stock-offer-volume-editor.tsx` (1.078). Dividir ao alterar cada uma. | `resources/js` | Baixa |
 | 8 | O inventário usa `CJ-000123` com modelo opcional. O novo SKU por variante será o código comum na integração com a loja online. | Modelo de domínio | Estrutural |
 | 9 | Quantidades por tamanho no saco são opcionais. O estoque de uma loja precisa delas. | `StockOfferVolumeItem` | Estrutural |
 
-## Acesso das lojas (aprovado para o piloto)
+## Acesso das lojas
 
-Pedido do usuário: cada loja com usuário (talvez o WhatsApp) e senha para
-entrar e fazer pedidos; senha talvez expirável e sem autopreenchimento do
-navegador.
+O acesso já foi implementado conforme o
+[ADR 0040](../adr/0040-acesso-das-lojas.md). O administrador convida cada
+vendedora pelo WhatsApp e vincula a conta à loja. A vendedora pode entrar
+com senha ou chave de acesso. A conta fornece os dados do pedido, e
+Minha loja mostra os pedidos do próprio destino.
 
-Proposta:
-
-- **Uma conta por vendedora, ligada a uma loja**, e não uma conta por loja.
-  Assim o pedido registra quem pediu, e quando uma vendedora sai o admin
-  desativa só a conta dela. Uma senha compartilhada pela loja se espalha e não
-  pode ser revogada sem afetar todas.
-- **Login pelo WhatsApp** (número normalizado, com DDD), como identificador
-  único. O e-mail passa a ser opcional para o perfil Loja.
-- **Sem senha para lembrar**: o admin gera um link de acesso de uso único,
-  com validade curta (por exemplo 24 h), e envia pelo WhatsApp com um link
-  `wa.me` (sem integração paga). Ao abrir, a vendedora cadastra uma **passkey**
-  no celular (digital ou rosto). O Fortify do projeto já tem passkeys ativas.
-  A senha fica como alternativa para quem não puder usar passkey.
-- **O que expira é o acesso, não a senha**: o link de convite expira; a sessão
-  expira após um período sem uso; desativar a conta encerra as sessões dela.
-  Troca periódica obrigatória de senha não é recomendada pelo NIST
-  (SP 800-63B): leva a senhas mais fracas.
-- **Não bloquear o autopreenchimento**: os navegadores ignoram
-  `autocomplete="off"` em senhas, e o gerenciador de senhas ajuda a usar senhas
-  fortes. A proteção certa é passkey, limite de tentativas (já existe: 5 por
-  minuto) e sessões revogáveis.
-- **Catálogo atrás do login**: a loja vem da conta e a vendedora não digita
-  nome, loja nem WhatsApp. O catálogo público sem login deixa de criar pedidos
-  (decidir se continua visível só para consulta).
-- **Permissões**: o perfil Loja vê só o catálogo, os pedidos da própria loja e,
-  depois, as remessas e a contagem da loja. Não vê o painel interno.
-- Fase opcional: código de uso único pelo WhatsApp (API oficial da Meta). Tem
-  custo por mensagem e é uma integração externa nova; avaliar só se o link
-  manual der trabalho demais.
-
-O piloto considera cerca de três lojas e exige login para consultar o
-catálogo. A equipe cadastrará as vendedoras autorizadas.
+O piloto considera cerca de três lojas físicas. A equipe definirá as
+vendedoras autorizadas e confirmará o uso após a entrega.
 
 ## Vários estoques (proposta)
 
@@ -78,8 +79,9 @@ catálogo. A equipe cadastrará as vendedoras autorizadas.
   A loja confirma o recebimento contando as peças; diferenças viram
   divergências. Mesmo padrão do "Recebi" da produção (ADR 0029) e da
   conferência de pedidos.
-- A contagem por tamanho precisa acontecer no envio ou no recebimento. Isso
-  muda a regra atual de quantidades opcionais e exige ADR.
+- O saldo por SKU da loja depende da contagem por tamanho no envio ou no
+  recebimento. Os sacos da fábrica podem continuar com apenas o total.
+  Registre em ADR como tratar a contagem e as divergências da remessa.
 
 ## Conferência com o estoque das lojas
 
@@ -133,26 +135,6 @@ Se o RFID for aplicado por peça, mantenha um identificador de etiqueta
 por unidade física e vincule a unidade ao SKU da variante. Defina quais
 movimentos geram registros na etapa de desenho do RFID.
 
-## Ordem proposta
-
-| # | Etapa | Depende de |
-|---|---|---|
-| 0 | Integrar `feat/quadro-producao`, implantar e colocar o painel em uso (problema 1) | — |
-| 1 | Cadastro de lojas, `store_id` no pedido (o nome digitado vira cópia histórica) e relatório "para onde vão as peças" (problema 4) | 0 |
-| 2 | Acesso das lojas (implementado, ADR 0040) | 1 |
-| 3 | Limpeza das prévias experimentais de cards (implementada) | 0 |
-| 4 | Identidade das peças na integração (decidida no ADR 0042) | — |
-| 5 | Ficha técnica (implementada) | 0 |
-| 6 | Preparar a geração de SKU por variante na elaboração da peça | 4 |
-| 7 | Locais de estoque, remessas, recebimento e contagem pela loja (problema 9) | 2, 6 |
-| 8 | Vendas por loja (Bling ou caixa) e conferência completa | 7 |
-| 9 | Etiquetas QR/código de barras em lotes e sacos | 0 |
-| 10 | Integrar a loja online ao inventário/PCP e trocar os SKUs da loja online depois de 2026 | 4, 6 |
-| 11 | RFID para acompanhar as movimentações internas na loja | 10 |
-
-O problema 7 (telas grandes) não tem etapa própria: cada tela é dividida
-quando outra etapa precisar alterá-la.
-
 ## Dúvidas abertas
 
 1. Que sistema as lojas usam para vender hoje (Bling com depósito por loja,
@@ -189,34 +171,30 @@ quando outra etapa precisar alterá-la.
   O teste de cadastro de produto consultava o banco antes da confirmação
   do envio. Agora aguarda a confirmação na interface e passou isoladamente.
 
-## Próximo passo
+## Histórico das entregas
 
-A validação local da etapa 0 em `feat/quadro-producao` foi concluída com
+A validação local do painel em `feat/quadro-producao` foi concluída com
 `composer ci:verify` em PHP 8.5 e PostgreSQL descartável. Passaram 440 testes
 funcionais e unitários, 151 testes de navegador, a análise estática e o build.
 O painel foi integrado e implantado. O início do uso na fábrica depende
 da implantação das fichas técnicas.
 
-A etapa 1 foi implementada na branch `feat/cadastro-lojas`. A associação dos
+O cadastro de lojas foi implementado na branch `feat/cadastro-lojas`. A associação dos
 pedidos e a apuração por destino seguem o [ADR 0038](../adr/0038-identidade-da-loja-nos-pedidos.md).
 O `composer ci:verify` passou com 478 testes de aplicação e 172 de navegador.
 A migration de lojas foi aplicada, revertida e reaplicada em SQLite.
 
-A etapa 3 foi implementada em `feat/remover-previas-cards`. As rotas de
+A remoção das prévias experimentais foi implementada em `feat/remover-previas-cards`. As rotas de
 prévia foram removidas e os testes de busca e estoque passaram a usar
 a listagem oficial de produtos.
 O `composer ci:verify` passou com 478 testes de aplicação e 172 de navegador.
 
-A etapa 2 segue o [ADR 0040](../adr/0040-acesso-das-lojas.md). No piloto,
+O acesso das lojas segue o [ADR 0040](../adr/0040-acesso-das-lojas.md). No piloto,
 o administrador cadastra as vendedoras e envia os convites pelo WhatsApp.
-A etapa 4 foi registrada no
-[ADR 0042](../adr/0042-skus-independentes-da-loja-online.md). Antes de
-implementar a integração, confira uma referência piloto e defina como o
-novo SKU acompanha a peça da elaboração ao recebimento na loja online.
-A troca de códigos na loja online fica para a entrega da integração,
-depois de 2026. A preparação no inventário/PCP pode avançar antes disso.
+A decisão sobre a adoção do SKU foi registrada no
+[ADR 0042](../adr/0042-skus-independentes-da-loja-online.md).
 
-A validação local da etapa 2 passou nos 481 testes de aplicação e nas
+A validação local do acesso das lojas passou nos 481 testes de aplicação e nas
 checagens de formatação, análise estática, TypeScript e build. A suíte de
 navegador passou em 175 de 176 cenários. O cenário de saída ainda esperava
 ver o catálogo após sair. A expectativa foi atualizada para a tela de login
