@@ -39,6 +39,7 @@ e abate a quantidade ensacada. O estorno recompõe o saldo. Veja o
 erDiagram
     ProductColor ||--o{ ProductAppearance : compoe
     WashType ||--o{ ProductAppearance : compoe
+    ProductModel }o--o{ Category : aceita
     Product ||--o{ TechnicalSheet : possui
     TechnicalSheet o|--o{ ProductionBatch : orienta
     ProductionBatch o|--o{ StockOfferVolume : origina

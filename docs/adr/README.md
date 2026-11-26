@@ -85,3 +85,5 @@ ADRs iniciais:
 - [0042 — SKUs independentes da loja online até a integração](0042-skus-independentes-da-loja-online.md)
 
 - [0043 — Identidade da aparência no SKU](0043-identidade-da-aparencia.md)
+
+- [0044 — Código fixo do modelo no SKU](0044-codigo-do-modelo-no-sku.md)

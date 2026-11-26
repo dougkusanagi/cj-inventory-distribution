@@ -14,6 +14,7 @@ use App\Http\Controllers\ProductAppearanceController;
 use App\Http\Controllers\ProductColorController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductionBatchController;
+use App\Http\Controllers\ProductModelController;
 use App\Http\Controllers\ProductPhotoController;
 use App\Http\Controllers\ProductStockAdjustmentController;
 use App\Http\Controllers\StockEntryController;
@@ -125,6 +126,10 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('painel')->group(functi
     Route::resource('aparencias', ProductAppearanceController::class)
         ->names('product-appearances')
         ->parameters(['aparencias' => 'productAppearance'])
+        ->only(['index', 'store', 'update']);
+    Route::resource('modelos', ProductModelController::class)
+        ->names('product-models')
+        ->parameters(['modelos' => 'productModel'])
         ->only(['index', 'store', 'update']);
     Route::resource('cores', ProductColorController::class)
         ->names('product-colors')

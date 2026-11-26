@@ -72,6 +72,14 @@ Em **Produtos → Aparências**, Administrador e Estoque vinculam cor e
 lavagem a um código de três letras. O código e a combinação permanecem
 reservados após desativação. Lavagens vinculadas podem ser desativadas.
 
+### Modelos
+
+Em **Produtos → Modelos**, Administrador e Estoque cadastram os modelos do
+novo SKU, como `SKI` para Skinny, e marcam as categorias válidas. Só
+categorias ativas com código de SKU podem ser vinculadas. O código de três
+letras fica fixo após o cadastro; nome, categorias e situação podem mudar.
+O campo Modelo do produto continua guardando as referências antigas.
+
 ### Tipos de lavagem
 
 Os tipos de lavagem possuem cadastro próprio (`WashType`), com nome único,

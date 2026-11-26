@@ -45,7 +45,10 @@ Confirme onde as fichas, o vínculo entre lote e saco e o acesso das
 vendedoras já estão disponíveis. Combine com a fábrica e as lojas o início
 do uso. Em paralelo, selecione o modelo, a categoria, a cor, a lavagem e
 os dois tamanhos que serão usados no piloto de SKU. Confira seus códigos
-com o padrão aprovado antes de cadastrá-los.
+com o padrão aprovado e cadastre-os. Os cadastros de cor, aparência,
+modelo e os códigos de categoria e tamanho estão prontos. O próximo passo
+técnico é gerar os SKUs no formulário (item 2 abaixo), depois de definir
+em ADR a associação entre produto e variante (item 3).
 
 ## Problemas identificados
 
@@ -109,7 +112,7 @@ o fluxo com dados de exemplo.
 | Dado | O que preparar |
 |---|---|
 | Categoria | Campo opcional de dois dígitos disponível no cadastro existente. Preencher os códigos das categorias do piloto. |
-| Modelo | Usar uma lista controlada de modelos ou blocos, com o código de três letras e as categorias válidas. Preservar o campo Modelo atual para as referências antigas. |
+| Modelo | Cadastro implementado no menu Produtos, com código fixo de três letras e categorias válidas. O campo Modelo do produto continua com as referências antigas. Veja o [ADR 0044](../adr/0044-codigo-do-modelo-no-sku.md). |
 | Cor | Cadastro implementado no menu Produtos. Usar as cores ativas na futura seleção do formulário. |
 | Tipo de lavagem | Reutilizar o cadastro de lavagens existente. |
 | Aparência | Cadastro implementado no menu Produtos. Conferir a combinação do piloto com a referência aprovada. Veja o [ADR 0043](../adr/0043-identidade-da-aparencia.md). |

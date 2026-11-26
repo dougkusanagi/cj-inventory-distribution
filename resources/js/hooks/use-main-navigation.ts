@@ -1,5 +1,6 @@
 import { index as productAppearancesIndex } from '@/routes/product-appearances';
 import { index as productColorsIndex } from '@/routes/product-colors';
+import { index as productModelsIndex } from '@/routes/product-models';
 import { PaletteIcon } from '@phosphor-icons/react';
 import { usePage } from '@inertiajs/react';
 import {
@@ -15,6 +16,7 @@ import {
     ShoppingCartIcon,
     StorefrontIcon,
     SquaresFourIcon,
+    StackIcon,
     TShirtIcon,
     TagIcon,
     UsersIcon,
@@ -139,6 +141,11 @@ export function useMainNavigation(): {
                                         title: 'Aparências',
                                         href: productAppearancesIndex(),
                                         icon: TagIcon,
+                                    },
+                                    {
+                                        title: 'Modelos',
+                                        href: productModelsIndex(),
+                                        icon: StackIcon,
                                     },
                                 ]
                               : []),

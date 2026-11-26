@@ -14,6 +14,7 @@ use App\Models\ProductColor;
 use App\Models\ProductionBatch;
 use App\Models\ProductionBatchItem;
 use App\Models\ProductionStageAssignment;
+use App\Models\ProductModel;
 use App\Models\StockOfferVolume;
 use App\Models\StockOfferVolumeItem;
 use App\Models\Store;
@@ -75,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
             WashType::class,
             ProductColor::class,
             ProductAppearance::class,
+            ProductModel::class,
             Workshop::class,
             Store::class,
             StockOfferVolume::class,
