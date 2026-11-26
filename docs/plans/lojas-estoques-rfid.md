@@ -27,7 +27,7 @@ para planejar a adoção.
 | # | Etapa | Resultado para avançar |
 |---|---|---|
 | 1 | Colocar a base em uso | Confirmar as fichas e a rastreabilidade no ambiente de uso. Orientar os responsáveis dos setores e ativar o acesso das vendedoras nas três lojas físicas do piloto após a entrega dessa funcionalidade. |
-| 2 | Preparar o SKU no inventário/PCP | Gerar o SKU na elaboração da variante e conferir as correspondências dos códigos antigos para um modelo, uma aparência e dois tamanhos. Esta etapa pode avançar em paralelo com a etapa 1. |
+| 2 | Preparar o SKU no inventário/PCP | Reutilizar categorias e lavagens, cadastrar as cores e aparências do piloto e definir os códigos de modelo e tamanho. Gerar o SKU no formulário de elaboração e conferir as referências antigas para um modelo, uma aparência e dois tamanhos. Esta etapa pode avançar em paralelo com a etapa 1. |
 | 3 | Validar a remessa e o recebimento manual | Definir onde contar as peças por tamanho. Validar pedido, envio, recebimento e divergência por SKU para a quarta loja. Começar pelo saldo da loja piloto e ampliar para outras lojas conforme o fluxo for confirmado. |
 | 4 | Integrar a loja online e adotar o novo SKU | Repetir o piloto com os dois sistemas em teste, conferir os identificadores dos anúncios e provar que um reenvio mantém o saldo correto. A troca dos SKUs próprios da loja online ocorre após 2026, quando a integração estiver pronta. |
 | 5 | Ampliar o planejamento da produção | Perto da fase do RFID, avaliar uma ordem de produção simples com produto, quantidade planejada, prazo e lotes vinculados. Priorizar capacidade, consumo real, perdas e custo realizado conforme os problemas observados na fábrica. |
@@ -43,8 +43,9 @@ quando uma etapa precisar alterá-las.
 
 Confirme onde as fichas, o vínculo entre lote e saco e o acesso das
 vendedoras já estão disponíveis. Combine com a fábrica e as lojas o início
-do uso. Em paralelo, selecione o modelo, a aparência e os dois tamanhos
-que serão usados no piloto de SKU.
+do uso. Em paralelo, selecione o modelo, a categoria, a cor, a lavagem e
+os dois tamanhos que serão usados no piloto de SKU. Confira seus códigos
+com o padrão aprovado antes de cadastrá-los.
 
 ## Problemas identificados
 
@@ -98,6 +99,40 @@ sincronizar dois bancos e reaproveita produtos, fotos, login e auditoria. Um
 app separado só se as lojas precisarem trabalhar sem internet ou de um caixa
 próprio; nesse caso, integrar com o caixa existente. A loja online mantém
 seu sistema de canais digitais e será integrada ao inventário/PCP.
+
+## Cadastros e geração do SKU no inventário/PCP
+
+A equipe escolhe os dados da peça e o sistema monta um SKU por tamanho.
+O [protótipo do formulário](../../prototypes/cadastro-sku.html) demonstra
+o fluxo com dados de exemplo.
+
+| Dado | O que preparar |
+|---|---|
+| Categoria | Reutilizar o cadastro existente. Vincular as categorias do piloto aos códigos de dois dígitos do padrão. |
+| Modelo | Usar uma lista controlada de modelos ou blocos, com o código de três letras e as categorias válidas. Preservar o campo Modelo atual para as referências antigas. |
+| Cor | Criar um cadastro de cores para seleção no formulário. |
+| Tipo de lavagem | Reutilizar o cadastro de lavagens existente. |
+| Aparência | Cadastrar o código de três letras da combinação de cor e lavagem. Conferir a combinação do piloto com a referência aprovada. |
+| Tamanho | Mapear os tamanhos do piloto para os códigos de dois dígitos e manter suporte a tamanhos numéricos e por letras. Conferir o código antes de liberar outras opções. |
+
+1. **Preparar as opções do piloto.** A equipe responsável confere os códigos
+   de modelo e categoria, a combinação de cor e lavagem e os dois tamanhos.
+   Ampliar os cadastros conforme novas variantes precisarem de SKU.
+2. **Gerar os SKUs no formulário.** Selecionar categoria, modelo, cor e
+   lavagem, marcar vários tamanhos de uma vez e exibir um SKU somente
+   para leitura por variante. O padrão concatena modelo e categoria
+   (SKU pai), aparência e tamanho. O servidor confirma a combinação,
+   gera o código ao salvar e garante sua unicidade no banco. Se a variante
+   já existir, indicar o cadastro existente.
+3. **Tratar dados incompletos e preservar códigos emitidos.** Se faltar
+   algum código, indicar o cadastro pendente e impedir a emissão do SKU.
+   Correções de nomes preservam os SKUs já emitidos. Definir em ADR as
+   regras de alteração de uma variante já identificada, a associação
+   entre produto e variante e as permissões para manter os códigos.
+4. **Validar o piloto.** Conferir a prévia e o que foi gravado com tamanhos
+   numéricos e por letras. Testar tentativa de duplicação, aparência sem
+   código, edição de cadastro existente e compatibilidade com produtos e
+   sacos legados.
 
 ## Integração com a loja online e adoção do SKU
 
