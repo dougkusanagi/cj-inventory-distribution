@@ -80,6 +80,15 @@ categorias ativas com código de SKU podem ser vinculadas. O código de três
 letras fica fixo após o cadastro; nome, categorias e situação podem mudar.
 O campo Modelo do produto continua guardando as referências antigas.
 
+### SKU por tamanho
+
+No cadastro do produto, o card **SKU por tamanho** recebe o modelo do SKU,
+a cor e os tamanhos. Com a categoria e o tipo de lavagem do produto, o
+formulário mostra a prévia, e o servidor gera um SKU por tamanho ao salvar,
+como `SKI01AZS34`. Depois da emissão, modelo, categoria, cor e lavagem
+ficam fixos; novos tamanhos podem ser acrescentados. Veja o
+[ADR 0045](docs/adr/0045-variantes-e-emissao-de-sku.md).
+
 ### Tipos de lavagem
 
 Os tipos de lavagem possuem cadastro próprio (`WashType`), com nome único,

@@ -87,3 +87,5 @@ ADRs iniciais:
 - [0043 — Identidade da aparência no SKU](0043-identidade-da-aparencia.md)
 
 - [0044 — Código fixo do modelo no SKU](0044-codigo-do-modelo-no-sku.md)
+
+- [0045 — Variantes do produto e emissão do SKU](0045-variantes-e-emissao-de-sku.md)

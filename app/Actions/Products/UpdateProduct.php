@@ -25,6 +25,7 @@ class UpdateProduct
         private readonly StoreProductImage $storeProductImage,
         private readonly SyncProductStock $syncProductStock,
         private readonly StockMovementRecorder $stockMovementRecorder,
+        private readonly SyncProductVariants $syncProductVariants,
     ) {}
 
     /**
@@ -35,16 +36,20 @@ class UpdateProduct
     public function handle(Product $product, array $data): Product
     {
         return $this->persist($product, $data, function (Product $lockedProduct) use ($data): void {
+            $this->syncProductVariants->ensureIdentityKept($lockedProduct, $data);
             $lockedProduct->update([
                 'name' => $data['name'],
                 'model' => $data['model'] ?? null,
                 'category_id' => $data['category_id'] ?? null,
                 'wash_type_id' => array_key_exists('wash_type_id', $data) ? $data['wash_type_id'] : $lockedProduct->wash_type_id,
+                'product_model_id' => array_key_exists('product_model_id', $data) ? $data['product_model_id'] : $lockedProduct->product_model_id,
+                'product_color_id' => array_key_exists('product_color_id', $data) ? $data['product_color_id'] : $lockedProduct->product_color_id,
                 'line' => $data['line'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'is_active' => $data['is_active'] ?? true,
             ]);
 
+            $this->syncProductVariants->handle($lockedProduct, $data);
             $this->changeStockType($lockedProduct, $data['stock_offer_type'] ?? null);
             $this->syncProductStock->handle($lockedProduct, $data);
         });

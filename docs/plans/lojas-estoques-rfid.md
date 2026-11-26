@@ -46,9 +46,10 @@ vendedoras já estão disponíveis. Combine com a fábrica e as lojas o início
 do uso. Em paralelo, selecione o modelo, a categoria, a cor, a lavagem e
 os dois tamanhos que serão usados no piloto de SKU. Confira seus códigos
 com o padrão aprovado e cadastre-os. Os cadastros de cor, aparência,
-modelo e os códigos de categoria e tamanho estão prontos. O próximo passo
-técnico é gerar os SKUs no formulário (item 2 abaixo), depois de definir
-em ADR a associação entre produto e variante (item 3).
+modelo e os códigos de categoria e tamanho estão prontos. A geração dos
+SKUs no formulário do produto está implementada conforme o
+[ADR 0045](../adr/0045-variantes-e-emissao-de-sku.md). O próximo passo é
+validar o piloto (item 4 abaixo) com os códigos reais.
 
 ## Problemas identificados
 
@@ -121,13 +122,14 @@ o fluxo com dados de exemplo.
 1. **Preparar as opções do piloto.** A equipe responsável confere os códigos
    de modelo e categoria, a combinação de cor e lavagem e os dois tamanhos.
    Ampliar os cadastros conforme novas variantes precisarem de SKU.
-2. **Gerar os SKUs no formulário.** Selecionar categoria, modelo, cor e
+2. **Gerar os SKUs no formulário.** Implementado. Selecionar categoria, modelo, cor e
    lavagem, marcar vários tamanhos de uma vez e exibir um SKU somente
    para leitura por variante. O padrão concatena modelo e categoria
    (SKU pai), aparência e tamanho. O servidor confirma a combinação,
    gera o código ao salvar e garante sua unicidade no banco. Se a variante
    já existir, indicar o cadastro existente.
-3. **Tratar dados incompletos e preservar códigos emitidos.** Se faltar
+3. **Tratar dados incompletos e preservar códigos emitidos.** Implementado
+   conforme o ADR 0045. Se faltar
    algum código, indicar o cadastro pendente e impedir a emissão do SKU.
    Correções de nomes preservam os SKUs já emitidos. Definir em ADR as
    regras de alteração de uma variante já identificada, a associação

@@ -16,6 +16,7 @@ class CreateProduct
     public function __construct(
         private readonly StoreProductImage $storeProductImage,
         private readonly SyncProductStock $syncProductStock,
+        private readonly SyncProductVariants $syncProductVariants,
     ) {}
 
     /**
@@ -42,6 +43,8 @@ class CreateProduct
                     'model' => $data['model'] ?? null,
                     'category_id' => $data['category_id'] ?? null,
                     'wash_type_id' => $data['wash_type_id'] ?? null,
+                    'product_model_id' => $data['product_model_id'] ?? null,
+                    'product_color_id' => $data['product_color_id'] ?? null,
                     'line' => $data['line'] ?? null,
                     'stock_offer_type' => $data['stock_offer_type'] ?? StockOfferType::NewGrade,
                     'notes' => $data['notes'] ?? null,
@@ -52,6 +55,7 @@ class CreateProduct
                     'code' => 'CJ-'.str_pad((string) $product->id, 6, '0', STR_PAD_LEFT),
                 ]);
 
+                $this->syncProductVariants->handle($product, $data);
                 $this->syncProductStock->handle($product, $data);
                 $addedMedia = $this->storeImages($product, $images);
                 $this->reorderImages($product, $data['image_order'] ?? null, $addedMedia);

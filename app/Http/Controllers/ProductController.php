@@ -12,9 +12,13 @@ use App\Http\Requests\Products\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductAppearance;
+use App\Models\ProductColor;
 use App\Models\ProductionBatch;
+use App\Models\ProductModel;
 use App\Models\WashType;
 use App\Support\NormalizedSearch;
+use App\Support\ProductSizeSkuCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\RedirectResponse;
@@ -50,6 +54,7 @@ class ProductController extends Controller
         return Inertia::render('products/create', [
             'categories' => $this->categoryOptions(),
             'washTypes' => WashType::options(),
+            'skuOptions' => $this->skuOptions(),
         ]);
     }
 
@@ -84,11 +89,13 @@ class ProductController extends Controller
                 'stockVolumes.items',
                 'category:id,name,is_active',
                 'washType:id,name,is_active',
+                'variants:id,product_id,size,sku',
                 'media',
             ]))->resolve(),
             'baggingBatches' => ProductionBatch::baggingOptions($product->id),
             'categories' => $this->categoryOptions($product->category_id),
             'washTypes' => WashType::options($product->wash_type_id),
+            'skuOptions' => $this->skuOptions($product),
         ]);
     }
 
@@ -231,7 +238,43 @@ class ProductController extends Controller
                 }
             })
             ->orderBy('name')
-            ->get(['id', 'name', 'is_active'])
+            ->get(['id', 'name', 'is_active', 'sku_code'])
             ->toArray();
+    }
+
+    /**
+     * Opções ativas, e as já vinculadas ao produto, para gerar os SKUs.
+     *
+     * @return array<string, mixed>
+     */
+    private function skuOptions(?Product $product = null): array
+    {
+        $activeOrCurrent = fn (Builder $query, ?int $id) => $query->where(fn (Builder $query) => $query
+            ->where('is_active', true)
+            ->when($id !== null, fn (Builder $query) => $query->orWhereKey($id)));
+
+        return [
+            'models' => ProductModel::query()
+                ->tap(fn (Builder $query) => $activeOrCurrent($query, $product?->product_model_id))
+                ->with('categories:id')
+                ->orderBy('code')
+                ->get()
+                ->map(fn (ProductModel $model): array => [
+                    'id' => $model->id,
+                    'code' => $model->code,
+                    'name' => $model->name,
+                    'is_active' => $model->is_active,
+                    'category_ids' => $model->categories->modelKeys(),
+                ]),
+            'colors' => ProductColor::query()
+                ->tap(fn (Builder $query) => $activeOrCurrent($query, $product?->product_color_id))
+                ->orderBy('name')
+                ->get(['id', 'name', 'is_active']),
+            'appearances' => ProductAppearance::query()
+                ->where('is_active', true)
+                ->get(['product_color_id', 'wash_type_id', 'code']),
+            'sizes' => collect(['34', '36', '38', '40', '42', '44', '46', 'PP', 'P', 'M', 'G', 'GG'])
+                ->map(fn (string $size): array => ['size' => $size, 'code' => ProductSizeSkuCode::forSize($size)]),
+        ];
     }
 }

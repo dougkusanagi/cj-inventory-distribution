@@ -40,6 +40,10 @@ erDiagram
     ProductColor ||--o{ ProductAppearance : compoe
     WashType ||--o{ ProductAppearance : compoe
     ProductModel }o--o{ Category : aceita
+    ProductModel |o--o{ Product : identifica
+    ProductColor |o--o{ Product : colore
+    Product ||--o{ ProductVariant : emite
+    ProductAppearance ||--o{ ProductVariant : compoe
     Product ||--o{ TechnicalSheet : possui
     TechnicalSheet o|--o{ ProductionBatch : orienta
     ProductionBatch o|--o{ StockOfferVolume : origina

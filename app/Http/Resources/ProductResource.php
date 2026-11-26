@@ -65,6 +65,12 @@ class ProductResource extends JsonResource
                 'name' => $this->washType->name,
                 'is_active' => $this->washType->is_active,
             ]),
+            'product_model_id' => $this->product_model_id,
+            'product_color_id' => $this->product_color_id,
+            'variants' => $this->whenLoaded('variants', fn () => $this->variants
+                ->map(fn ($variant): array => ['id' => $variant->id, 'size' => $variant->size, 'sku' => $variant->sku])
+                ->values()
+                ->all()),
             'category_id' => $this->category_id,
             'category' => $this->whenLoaded('category', fn () => $this->category === null ? null : [
                 'id' => $this->category->id,

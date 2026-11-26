@@ -24,6 +24,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $model
  * @property string $name
  * @property int|null $wash_type_id
+ * @property int|null $product_model_id
+ * @property int|null $product_color_id
  * @property int|null $category_id
  * @property ProductLine|null $line
  * @property string|null $notes
@@ -32,7 +34,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['code', 'model', 'name', 'category_id', 'wash_type_id', 'line', 'stock_offer_type', 'notes', 'is_active'])]
+#[Fillable(['code', 'model', 'name', 'category_id', 'wash_type_id', 'product_model_id', 'product_color_id', 'line', 'stock_offer_type', 'notes', 'is_active'])]
 class Product extends Model implements HasMedia
 {
     /** @use HasFactory<ProductFactory> */
@@ -90,6 +92,24 @@ class Product extends Model implements HasMedia
     public function washType(): BelongsTo
     {
         return $this->belongsTo(WashType::class);
+    }
+
+    /** @return BelongsTo<ProductModel, $this> */
+    public function productModel(): BelongsTo
+    {
+        return $this->belongsTo(ProductModel::class);
+    }
+
+    /** @return BelongsTo<ProductColor, $this> */
+    public function productColor(): BelongsTo
+    {
+        return $this->belongsTo(ProductColor::class);
+    }
+
+    /** @return HasMany<ProductVariant, $this> */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('id');
     }
 
     /**

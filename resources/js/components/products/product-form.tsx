@@ -27,6 +27,7 @@ import { StockSizeBreakdown } from '@/components/stock-size-breakdown';
 import { create as stockExit } from '@/routes/stock-exits';
 import { index as productsIndex } from '@/routes/products';
 import { ProductPhotoManager } from '@/components/products/product-photo-manager';
+import { ProductSkuFields } from '@/components/products/product-sku-fields';
 import type { ProductCoverPreview } from '@/components/products/product-photo-manager';
 import {
     StockOfferTotalsFields,
@@ -72,6 +73,7 @@ import type {
     Category,
     Product,
     ProductLine,
+    ProductSkuOptions,
     StockOfferType,
     WashType,
 } from '@/types';
@@ -81,6 +83,9 @@ type ProductFormData = {
     model: string;
     wash_type_id: string;
     category_id: string;
+    product_model_id: string;
+    product_color_id: string;
+    sku_sizes: string[];
     line: ProductLine | '';
     notes: string;
     is_active: boolean;
@@ -96,6 +101,7 @@ type ProductFormProps = {
     product?: Product;
     categories: Category[];
     washTypes: WashType[];
+    skuOptions: ProductSkuOptions;
     onAdjustStock?: () => void;
     onRegisterEntry?: () => void;
     onRemoveStock?: () => void;
@@ -205,11 +211,13 @@ export function ProductForm({
     product,
     categories,
     washTypes,
+    skuOptions,
     onAdjustStock,
     onRegisterEntry,
     onRemoveStock,
 }: ProductFormProps) {
     const isEditing = product !== undefined;
+    const skuIdentityLocked = (product?.variants?.length ?? 0) > 0;
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [processingImages, setProcessingImages] = useState(false);
     const [activeTab, setActiveTab] = useState<ProductFormTab>('details');
@@ -236,6 +244,9 @@ export function ProductForm({
         model: product?.model ?? '',
         category_id: product?.category_id?.toString() ?? '',
         wash_type_id: product?.wash_type_id?.toString() ?? '',
+        product_model_id: product?.product_model_id?.toString() ?? '',
+        product_color_id: product?.product_color_id?.toString() ?? '',
+        sku_sizes: [],
         line: product?.line ?? '',
         notes: product?.notes ?? '',
         is_active: product?.is_active ?? true,
@@ -645,6 +656,7 @@ export function ProductForm({
                                         Categoria
                                     </Label>
                                     <Select
+                                        disabled={skuIdentityLocked}
                                         value={form.data.category_id || 'none'}
                                         onValueChange={(value) =>
                                             form.setData(
@@ -692,9 +704,17 @@ export function ProductForm({
                                         form.setData('wash_type_id', value)
                                     }
                                     error={error('wash_type_id')}
-                                    disabled={form.processing}
+                                    disabled={
+                                        form.processing || skuIdentityLocked
+                                    }
                                 />
                             </div>
+                            {skuIdentityLocked && (
+                                <p className="text-sm text-muted-foreground">
+                                    Categoria e tipo de lavagem fazem parte dos
+                                    SKUs emitidos e não podem mudar.
+                                </p>
+                            )}
 
                             <fieldset className="min-w-0">
                                 <legend className="mb-2 text-sm font-medium">
@@ -770,6 +790,20 @@ export function ProductForm({
                             </div>
                         </CardContent>
                     </Card>
+                    <ProductSkuFields
+                        data={form.data}
+                        options={skuOptions}
+                        categories={categories}
+                        variants={product?.variants ?? []}
+                        errors={form.errors as Record<string, string>}
+                        disabled={form.processing}
+                        onChange={(field, value) =>
+                            form.setData((previousData) => ({
+                                ...previousData,
+                                [field]: value,
+                            }))
+                        }
+                    />
                 </div>
             </section>
 

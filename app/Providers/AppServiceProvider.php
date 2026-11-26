@@ -15,6 +15,7 @@ use App\Models\ProductionBatch;
 use App\Models\ProductionBatchItem;
 use App\Models\ProductionStageAssignment;
 use App\Models\ProductModel;
+use App\Models\ProductVariant;
 use App\Models\StockOfferVolume;
 use App\Models\StockOfferVolumeItem;
 use App\Models\Store;
@@ -77,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
             ProductColor::class,
             ProductAppearance::class,
             ProductModel::class,
+            ProductVariant::class,
             Workshop::class,
             Store::class,
             StockOfferVolume::class,

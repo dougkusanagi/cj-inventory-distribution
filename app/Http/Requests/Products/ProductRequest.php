@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Products;
 
+use App\Actions\Products\SyncProductVariants;
 use App\Enums\ProductLine;
 use App\Enums\StockOfferType;
 use App\Http\Requests\Products\Concerns\ValidatesProductImages;
@@ -9,6 +10,7 @@ use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Validator;
 
 abstract class ProductRequest extends FormRequest
@@ -33,6 +35,7 @@ abstract class ProductRequest extends FormRequest
         $isActive = $this->input('is_active');
         $stockOfferType = $this->input('stock_offer_type');
         $stockVolumes = $this->input('stock_volumes');
+        $skuSizes = $this->input('sku_sizes');
 
         if ($isActive === null) {
             $isActive = true;
@@ -52,6 +55,10 @@ abstract class ProductRequest extends FormRequest
             'is_active' => $isActive,
             'stock_offer_type' => $stockOfferType,
             ...($this->exists('stock_volumes') ? ['stock_volumes' => $stockVolumes] : []),
+            ...(is_array($skuSizes) ? ['sku_sizes' => array_map(
+                fn (mixed $size): mixed => is_string($size) ? SyncProductVariants::normalizeSize($size) : $size,
+                $skuSizes,
+            )] : []),
         ]);
     }
 
@@ -81,6 +88,10 @@ abstract class ProductRequest extends FormRequest
                     }
                 }),
             ],
+            'product_model_id' => ['nullable', 'integer', $this->activeOrCurrent('product_models', 'product_model_id')],
+            'product_color_id' => ['nullable', 'integer', $this->activeOrCurrent('product_colors', 'product_color_id')],
+            'sku_sizes' => ['nullable', 'array', 'max:30'],
+            'sku_sizes.*' => ['required', 'string', 'max:30', 'distinct'],
             'line' => ['nullable', Rule::enum(ProductLine::class)],
             'notes' => ['nullable', 'string', 'max:5000'],
             'is_active' => ['required', 'boolean'],
@@ -105,6 +116,20 @@ abstract class ProductRequest extends FormRequest
     }
 
     /**
+     * Aceita um cadastro ativo ou o já vinculado ao produto.
+     */
+    private function activeOrCurrent(string $table, string $field): Exists
+    {
+        return Rule::exists($table, 'id')->where(function ($query) use ($field): void {
+            $query->where('is_active', true);
+            $product = $this->route('product');
+            if ($product instanceof Product && $product->getAttribute($field) !== null) {
+                $query->orWhere('id', $product->getAttribute($field));
+            }
+        });
+    }
+
+    /**
      * Get custom messages for product validation errors.
      *
      * @return array<string, string>
@@ -113,6 +138,11 @@ abstract class ProductRequest extends FormRequest
     {
         return [
             'wash_type_id.exists' => 'Selecione um tipo de lavagem ativo.',
+            'product_model_id.exists' => 'Selecione um modelo ativo.',
+            'product_color_id.exists' => 'Selecione uma cor ativa.',
+            'sku_sizes.max' => 'Marque no máximo 30 tamanhos.',
+            'sku_sizes.*.distinct' => 'Os tamanhos do SKU precisam ser diferentes.',
+            'sku_sizes.*.max' => 'O tamanho deve ter no máximo 30 caracteres.',
             'name.required' => 'Informe o nome do produto.',
             'name.max' => 'O nome do produto deve ter no máximo 80 caracteres.',
             'model.max' => 'O modelo deve ter no máximo 100 caracteres.',

@@ -37,6 +37,9 @@ export type Product = {
     wash_type?: WashType | null;
     category_id: number | null;
     category: Category | null;
+    product_model_id?: number | null;
+    product_color_id?: number | null;
+    variants?: ProductVariant[];
     line: ProductLine | null;
     is_active: boolean;
     images: ProductImage[];
@@ -58,6 +61,29 @@ export type Product = {
 };
 
 export type ProductLine = 'slim' | 'plus';
+
+export type ProductVariant = {
+    id: number;
+    size: string;
+    sku: string;
+};
+
+export type ProductSkuOptions = {
+    models: {
+        id: number;
+        code: string;
+        name: string;
+        is_active: boolean;
+        category_ids: number[];
+    }[];
+    colors: { id: number; name: string; is_active: boolean }[];
+    appearances: {
+        product_color_id: number;
+        wash_type_id: number;
+        code: string;
+    }[];
+    sizes: { size: string; code: string }[];
+};
 
 export type Category = {
     sku_code?: string | null;

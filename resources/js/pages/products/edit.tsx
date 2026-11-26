@@ -7,14 +7,16 @@ import { StockAdjustmentModal } from '@/components/products/stock-adjustment-mod
 import { StockEntryModal } from '@/components/products/stock-entry-modal';
 import { StockRemovalDrawer } from '@/components/products/stock-removal-drawer';
 import { index as productsIndex } from '@/routes/products';
-import type { Category, Product, WashType } from '@/types';
+import type { Category, Product, ProductSkuOptions, WashType } from '@/types';
 
 export default function EditProduct({
     product,
     categories,
     washTypes,
+    skuOptions,
     baggingBatches,
 }: {
+    skuOptions: ProductSkuOptions;
     baggingBatches: BaggingBatch[];
     product: Product;
     categories: Category[];
@@ -53,6 +55,7 @@ export default function EditProduct({
                     product={product}
                     categories={categories}
                     washTypes={washTypes}
+                    skuOptions={skuOptions}
                     onAdjustStock={() => setIsAdjustmentOpen(true)}
                     onRegisterEntry={() => setIsEntryOpen(true)}
                     onRemoveStock={() => setIsRemovalOpen(true)}

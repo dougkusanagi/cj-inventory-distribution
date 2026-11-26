@@ -2,14 +2,16 @@ import { Head } from '@inertiajs/react';
 import { TShirtIcon } from '@phosphor-icons/react';
 import { ProductForm } from '@/components/products/product-form';
 import { index as productsIndex } from '@/routes/products';
-import type { Category, WashType } from '@/types';
+import type { Category, ProductSkuOptions, WashType } from '@/types';
 
 export default function CreateProduct({
     categories,
     washTypes,
+    skuOptions,
 }: {
     categories: Category[];
     washTypes: WashType[];
+    skuOptions: ProductSkuOptions;
 }) {
     return (
         <>
@@ -33,7 +35,11 @@ export default function CreateProduct({
                     </div>
                 </header>
 
-                <ProductForm categories={categories} washTypes={washTypes} />
+                <ProductForm
+                    categories={categories}
+                    washTypes={washTypes}
+                    skuOptions={skuOptions}
+                />
             </div>
         </>
     );
