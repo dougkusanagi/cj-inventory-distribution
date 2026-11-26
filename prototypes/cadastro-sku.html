@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro de peça · Protótipo de SKU</title>
+<style>
+:root {
+    color-scheme: light dark;
+    --paper: light-dark(#f8f5ef, #191716);
+    --surface: light-dark(#fffdfa, #24211f);
+    --ink: light-dark(#2e211d, #f7eee7);
+    --subtle: light-dark(#665850, #cdbdb1);
+    --line: light-dark(#d7ccc1, #66584f);
+    --accent: light-dark(#863b2a, #f3ad94);
+    --wash: light-dark(#f3e4dc, #402b24);
+    --action: light-dark(#f2c55d, #f4c660);
+    --action-ink: #38240f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 1120px; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { margin-bottom: 1.5rem; }
+h1, h2, p { margin: 0; }
+h1 { font: 500 clamp(2rem, 5vw, 3.6rem)/1.1 Georgia, serif; letter-spacing: -.035em; }
+h2 { font-size: 1.25rem; }
+header p, .hint, #count { color: var(--subtle); }
+header p { margin-top: .5rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.card { min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin: .9rem 0 1.2rem; }
+label, legend { font-weight: 650; }
+select, button { font: inherit; }
+select { display: block; width: 100%; min-height: 44px; margin-top: .25rem; padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--ink); background: var(--surface); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.hint { font-size: .875rem; margin: .3rem 0; }
+.sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: .375rem; margin: .65rem 0; }
+.size { position: relative; display: grid; min-height: 44px; place-items: center; }
+.size input { position: absolute; opacity: 0; }
+.size span { display: grid; place-items: center; width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: .5rem; cursor: pointer; }
+.size input:checked + span { color: var(--accent); background: var(--wash); border-color: var(--accent); }
+.size input:focus-visible + span, :is(button, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+button { min-height: 44px; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem .85rem; color: var(--ink); background: var(--surface); cursor: pointer; }
+button[type=submit] { font-weight: 700; color: var(--action-ink); border-color: transparent; background: var(--action); }
+button:disabled { cursor: default; opacity: .55; }
+.mobile-preview { display: none; }
+#confirmation:empty { display: none; }
+#confirmation { margin-top: .65rem; }
+.preview { position: sticky; top: 1rem; }
+.breakdown { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: 1rem 0 .8rem; }
+.breakdown div { background: var(--paper); padding: .5rem; border-radius: .5rem; }
+dt { font-size: .75rem; color: var(--subtle); }
+dd { margin: 0; font: 700 1rem/1.5 ui-monospace, monospace; }
+#count { font-size: .875rem; }
+#message:not(:empty) { margin-top: .8rem; color: var(--accent); }
+.codes { max-height: 300px; overflow: auto; padding: 0; margin: .45rem 0 0; list-style: none; }
+.codes li { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.codes li:last-child { border-bottom: 0; }
+code { font: 700 1rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+code mark { color: var(--accent); background: var(--wash); }
+@media (max-width: 680px) {
+    .workspace { grid-template-columns: 1fr; }
+    .preview { position: static; }
+    .mobile-preview:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-underline-offset: .18em; }
+}
+@media (max-width: 360px) { .fields { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Cadastro de peça</h1>
+        <p>Protótipo com dados de exemplo. Escolha os dados da peça para gerar um SKU por tamanho.</p>
+    </header>
+    <div class="workspace">
+        <form class="card" id="product">
+            <h2>Dados da peça</h2>
+            <div class="fields">
+                <label>Categoria <select id="category" name="category"></select></label>
+                <label>Modelo <select id="model" name="model"></select></label>
+                <label>Cor <select id="color" name="color"></select></label>
+                <label>Tipo de lavagem <select id="wash" name="wash"></select></label>
+            </div>
+            <fieldset aria-describedby="sizes-help">
+                <legend>Tamanhos da peça</legend>
+                <p class="hint" id="sizes-help">Você pode marcar vários tamanhos de uma vez.</p>
+                <div class="sizes" id="sizes"></div>
+            </fieldset>
+            <a class="mobile-preview" id="mobile-preview" href="#preview-title" hidden></a>
+            <div class="actions">
+                <button type="submit" id="save">Simular cadastro</button>
+                <button type="reset">Restaurar exemplo</button>
+            </div>
+            <p id="confirmation" role="status"></p>
+        </form>
+        <section class="card preview" aria-labelledby="preview-title">
+            <h2 id="preview-title">Prévia dos SKUs</h2>
+            <p class="hint">O sistema combina o SKU pai, a aparência e o código do tamanho.</p>
+            <dl class="breakdown">
+                <div><dt>SKU pai</dt><dd id="parent-code"></dd></div>
+                <div><dt>Aparência</dt><dd id="appearance-code"></dd></div>
+                <div><dt>Tamanho</dt><dd id="size-code"></dd></div>
+            </dl>
+            <p id="count" role="status"></p>
+            <p id="message" role="status"></p>
+            <ul id="variants" class="codes" aria-label="SKUs por tamanho"></ul>
+        </section>
+    </div>
+</main>
+<script>
+const categories = {
+    '01': { label: 'Calça', models: { SKI: 'Skinny', WID: 'Wide' } },
+    '02': { label: 'Short', models: { CAR: 'Cargo', BAS: 'Básico' } },
+    '05': { label: 'Jaqueta', models: { BAS: 'Básica', CAR: 'Cargo' } },
+};
+const appearances = {
+    branco: { natural: 'BRA' },
+    azul: { stone: 'AZS', escura: 'AZE' },
+    preto: { escura: 'PRE' },
+};
+const sizes = Object.entries({ PP: '01', P: '02', M: '03', G: '04', GG: '05' })
+    .concat(['34', '36', '38', '40', '42', '44', '46', '48'].map(size => [size, size]));
+const form = document.querySelector('#product');
+const category = document.querySelector('#category');
+const model = document.querySelector('#model');
+const color = document.querySelector('#color');
+const wash = document.querySelector('#wash');
+const save = document.querySelector('#save');
+const confirmation = document.querySelector('#confirmation');
+const count = document.querySelector('#count');
+const message = document.querySelector('#message');
+const mobilePreview = document.querySelector('#mobile-preview');
+const variantList = document.querySelector('#variants');
+const exampleSizes = ['34', '36'];
+
+function setOptions(select, options) {
+    select.replaceChildren(...Object.entries(options).map(([value, label]) => new Option(label, value)));
+}
+setOptions(category, Object.fromEntries(Object.entries(categories).map(([code, item]) => [code, item.label])));
+setOptions(color, { branco: 'Branco', azul: 'Azul', preto: 'Preto' });
+setOptions(wash, { natural: 'Natural', stone: 'Stone', escura: 'Escura' });
+
+const sizeInputs = sizes.map(([size, code]) => {
+    const label = document.createElement('label');
+    label.className = 'size';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = 'size';
+    input.value = size;
+    const text = document.createElement('span');
+    text.textContent = size;
+    label.append(input, text);
+    document.querySelector('#sizes').append(label);
+    return { input, size, code };
+});
+
+function render() {
+    const parent = model.value + category.value;
+    const appearance = appearances[color.value]?.[wash.value];
+    const selection = sizeInputs.filter(({ input }) => input.checked);
+    const variants = appearance ? selection : [];
+    document.querySelector('#parent-code').textContent = parent;
+    document.querySelector('#appearance-code').textContent = appearance ?? '—';
+    const sizeLabel = selection.length > 1 ? 'Por variante' : selection[0]?.code;
+    document.querySelector('#size-code').textContent = sizeLabel ?? '—';
+    count.textContent = variants.length === 1 ? '1 variante' : variants.length > 1 ? variants.length + ' variantes' : '';
+    message.textContent = !appearance
+        ? 'A combinação de cor e lavagem ainda não tem código de aparência nos dados de exemplo.'
+        : !selection.length ? 'Marque pelo menos um tamanho para ver o SKU.' : '';
+    save.disabled = variants.length === 0;
+    mobilePreview.hidden = variants.length === 0;
+    if (variants.length > 0) {
+        const firstSku = parent + appearance + variants[0].code;
+        const remaining = variants.length - 1;
+        const label = remaining === 1 ? ' e mais 1 SKU' : ' e mais ' + remaining + ' SKUs';
+        mobilePreview.textContent = 'Ver ' + firstSku + (remaining ? label : '');
+    }
+    variantList.replaceChildren(...variants.map(({ size, code }) => {
+        const row = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = 'Tamanho ' + size;
+        const sku = document.createElement('code');
+        const appearancePart = document.createElement('mark');
+        appearancePart.textContent = appearance;
+        sku.append(parent, appearancePart, code);
+        row.append(label, sku);
+        return row;
+    }));
+    return variants.length;
+}
+
+function restoreExample() {
+    category.value = '01';
+    setOptions(model, categories['01'].models);
+    color.value = 'branco';
+    wash.value = 'natural';
+    sizeInputs.forEach(({ input, size }) => { input.checked = exampleSizes.includes(size); });
+    confirmation.textContent = '';
+    render();
+}
+
+form.addEventListener('change', event => {
+    if (event.target === category) {
+        setOptions(model, categories[category.value].models);
+    }
+    confirmation.textContent = '';
+    render();
+});
+form.addEventListener('reset', event => {
+    event.preventDefault();
+    restoreExample();
+});
+form.addEventListener('submit', event => {
+    event.preventDefault();
+    const total = render();
+    if (total > 0) {
+        confirmation.textContent = total === 1
+            ? 'Simulação concluída com 1 SKU. Os dados não foram salvos.'
+            : 'Simulação concluída com ' + total + ' SKUs. Os dados não foram salvos.';
+    }
+});
+restoreExample();
+</script>
+</body>
+</html>
