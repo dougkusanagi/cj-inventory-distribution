@@ -1,3 +1,5 @@
+import { index as productColorsIndex } from '@/routes/product-colors';
+import { PaletteIcon } from '@phosphor-icons/react';
 import { usePage } from '@inertiajs/react';
 import {
     ArrowsLeftRightIcon,
@@ -126,6 +128,11 @@ export function useMainNavigation(): {
                                         title: 'Tipos de lavagem',
                                         href: washTypesIndex(),
                                         icon: DropIcon,
+                                    },
+                                    {
+                                        title: 'Cores',
+                                        href: productColorsIndex(),
+                                        icon: PaletteIcon,
                                     },
                                 ]
                               : []),

@@ -53,6 +53,12 @@ cropped) e uma linha comercial: `Slim` ou `Plus`. Esses campos são opcionais
 durante a transição dos produtos antigos e serão usados pelos filtros do
 catálogo.
 
+### Cores
+
+Em **Produtos → Cores**, Administrador e Estoque podem cadastrar, buscar,
+renomear e desativar cores. O cadastro será usado na combinação de cor
+e lavagem para os novos SKUs.
+
 ### Tipos de lavagem
 
 Os tipos de lavagem possuem cadastro próprio (`WashType`), com nome único,

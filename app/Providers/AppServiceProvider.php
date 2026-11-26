@@ -9,6 +9,7 @@ use App\Models\CostItem;
 use App\Models\Material;
 use App\Models\MaterialPrice;
 use App\Models\Product;
+use App\Models\ProductColor;
 use App\Models\ProductionBatch;
 use App\Models\ProductionBatchItem;
 use App\Models\ProductionStageAssignment;
@@ -71,6 +72,7 @@ class AppServiceProvider extends ServiceProvider
             ProductionStageAssignment::class,
             Category::class,
             WashType::class,
+            ProductColor::class,
             Workshop::class,
             Store::class,
             StockOfferVolume::class,
