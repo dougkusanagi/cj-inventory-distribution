@@ -53,6 +53,13 @@ cropped) e uma linha comercial: `Slim` ou `Plus`. Esses campos são opcionais
 durante a transição dos produtos antigos e serão usados pelos filtros do
 catálogo.
 
+### Código de categoria no SKU
+
+Em **Produtos → Categorias**, Administrador e Estoque podem informar o
+código opcional de dois dígitos do padrão de SKU, como `01` para Calça.
+O código fica reservado para a categoria, inclusive após desativação ou
+exclusão lógica.
+
 ### Cores
 
 Em **Produtos → Cores**, Administrador e Estoque podem cadastrar, buscar,

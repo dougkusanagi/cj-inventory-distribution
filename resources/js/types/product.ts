@@ -60,6 +60,7 @@ export type Product = {
 export type ProductLine = 'slim' | 'plus';
 
 export type Category = {
+    sku_code?: string | null;
     id: number;
     name: string;
     is_active: boolean;

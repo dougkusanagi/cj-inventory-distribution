@@ -37,6 +37,15 @@ class CategoryRequest extends FormRequest
                 ),
             ],
             'is_active' => ['required', 'boolean'],
+            'sku_code' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'regex:/^[0-9]{2}$/D',
+                Rule::unique(Category::class)->ignore(
+                    $this->route('category') instanceof Category ? $this->route('category')->id : null,
+                ),
+            ],
         ];
     }
 
@@ -56,6 +65,8 @@ class CategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'sku_code.regex' => 'Informe dois dígitos para o código da categoria no SKU.',
+            'sku_code.unique' => 'Este código já pertence a uma categoria.',
             'name.required' => 'Informe o nome da categoria.',
             'name.max' => 'O nome deve ter no máximo 100 caracteres.',
             'slug.unique' => 'Já existe uma categoria com esse nome.',

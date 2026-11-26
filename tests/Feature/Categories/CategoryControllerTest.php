@@ -88,3 +88,19 @@ test('categories in use cannot be deleted', function () {
 
     $this->assertModelExists($category);
 });
+
+it('stores an optional category SKU code with leading zeros and reserves it across categories', function () {
+    $this->actingAs(User::factory()->stock()->create());
+    $category = Category::factory()->create();
+    $this->put(route('categories.update', $category), [
+        'name' => $category->name, 'sku_code' => '01', 'is_active' => true,
+    ])->assertSessionHasNoErrors();
+    expect($category->refresh()->sku_code)->toBe('01');
+    $this->post(route('categories.store'), ['name' => 'Outra categoria', 'sku_code' => '01'])
+        ->assertInvalid('sku_code');
+    $this->post(route('categories.store'), ['name' => 'Código inválido', 'sku_code' => '1'])
+        ->assertInvalid('sku_code');
+    $this->put(route('categories.update', $category), ['name' => 'Calças', 'is_active' => true])
+        ->assertSessionHasNoErrors();
+    expect($category->refresh()->sku_code)->toBe('01');
+});

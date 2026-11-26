@@ -53,3 +53,17 @@ it('creates, lists, updates, and deletes a category through the interface', func
 
     $this->assertSoftDeleted($category);
 });
+
+it('preserves the leading zero in the category SKU code', function (int $width) {
+    $this->actingAs(User::factory()->stock()->create());
+    visit(route('categories.create', [], false))->resize($width, 844)
+        ->fill('#category-name', 'Calça')
+        ->fill('#category-sku-code', '01')
+        ->assertScript('document.documentElement.scrollWidth <= innerWidth')
+        ->screenshot(filename: "categoria-sku-$width")
+        ->click('Salvar categoria')
+        ->assertRoute('categories.index')
+        ->assertSee('Calça');
+
+    expect(Category::query()->sole()->sku_code)->toBe('01');
+})->with([390, 768, 1366]);

@@ -14,11 +14,12 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $slug
+ * @property string|null $sku_code
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'slug', 'is_active'])]
+#[Fillable(['name', 'slug', 'is_active', 'sku_code'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
