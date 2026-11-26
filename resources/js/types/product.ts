@@ -68,6 +68,7 @@ export type Category = {
 };
 
 export type WashType = {
+    product_appearances_count?: number;
     id: number;
     name: string;
     is_active: boolean;

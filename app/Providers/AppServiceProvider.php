@@ -9,6 +9,7 @@ use App\Models\CostItem;
 use App\Models\Material;
 use App\Models\MaterialPrice;
 use App\Models\Product;
+use App\Models\ProductAppearance;
 use App\Models\ProductColor;
 use App\Models\ProductionBatch;
 use App\Models\ProductionBatchItem;
@@ -73,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             Category::class,
             WashType::class,
             ProductColor::class,
+            ProductAppearance::class,
             Workshop::class,
             Store::class,
             StockOfferVolume::class,

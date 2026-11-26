@@ -112,7 +112,7 @@ o fluxo com dados de exemplo.
 | Modelo | Usar uma lista controlada de modelos ou blocos, com o código de três letras e as categorias válidas. Preservar o campo Modelo atual para as referências antigas. |
 | Cor | Cadastro implementado no menu Produtos. Usar as cores ativas na futura seleção do formulário. |
 | Tipo de lavagem | Reutilizar o cadastro de lavagens existente. |
-| Aparência | Cadastrar o código de três letras da combinação de cor e lavagem. Conferir a combinação do piloto com a referência aprovada. |
+| Aparência | Cadastro implementado no menu Produtos. Conferir a combinação do piloto com a referência aprovada. Veja o [ADR 0043](../adr/0043-identidade-da-aparencia.md). |
 | Tamanho | Mapear os tamanhos do piloto para os códigos de dois dígitos e manter suporte a tamanhos numéricos e por letras. Conferir o código antes de liberar outras opções. |
 
 1. **Preparar as opções do piloto.** A equipe responsável confere os códigos

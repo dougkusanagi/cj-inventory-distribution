@@ -59,6 +59,12 @@ Em **Produtos → Cores**, Administrador e Estoque podem cadastrar, buscar,
 renomear e desativar cores. O cadastro será usado na combinação de cor
 e lavagem para os novos SKUs.
 
+### Aparências
+
+Em **Produtos → Aparências**, Administrador e Estoque vinculam cor e
+lavagem a um código de três letras. O código e a combinação permanecem
+reservados após desativação. Lavagens vinculadas podem ser desativadas.
+
 ### Tipos de lavagem
 
 Os tipos de lavagem possuem cadastro próprio (`WashType`), com nome único,

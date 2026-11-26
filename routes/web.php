@@ -10,6 +10,7 @@ use App\Http\Controllers\InventoryCountController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MaterialPriceController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductAppearanceController;
 use App\Http\Controllers\ProductColorController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductionBatchController;
@@ -121,6 +122,10 @@ Route::middleware(['auth', 'verified', 'staff'])->prefix('painel')->group(functi
         ->except('show');
     Route::post('produtos/{product}/ajustes-estoque', ProductStockAdjustmentController::class)
         ->name('products.stock-adjustments.store');
+    Route::resource('aparencias', ProductAppearanceController::class)
+        ->names('product-appearances')
+        ->parameters(['aparencias' => 'productAppearance'])
+        ->only(['index', 'store', 'update']);
     Route::resource('cores', ProductColorController::class)
         ->names('product-colors')
         ->parameters(['cores' => 'productColor'])

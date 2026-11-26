@@ -77,7 +77,10 @@ export default function WashTypesIndex({
                             inactiveLabel="Inativo"
                             productsCount={washType.products_count ?? 0}
                             editHref={edit(washType.id)}
-                            deleteDisabled={(washType.products_count ?? 0) > 0}
+                            deleteDisabled={
+                                (washType.products_count ?? 0) > 0 ||
+                                (washType.product_appearances_count ?? 0) > 0
+                            }
                             onDelete={() => setWashTypeToDelete(washType)}
                         />
                     ))}

@@ -1,3 +1,4 @@
+import { index as productAppearancesIndex } from '@/routes/product-appearances';
 import { index as productColorsIndex } from '@/routes/product-colors';
 import { PaletteIcon } from '@phosphor-icons/react';
 import { usePage } from '@inertiajs/react';
@@ -133,6 +134,11 @@ export function useMainNavigation(): {
                                         title: 'Cores',
                                         href: productColorsIndex(),
                                         icon: PaletteIcon,
+                                    },
+                                    {
+                                        title: 'Aparências',
+                                        href: productAppearancesIndex(),
+                                        icon: TagIcon,
                                     },
                                 ]
                               : []),

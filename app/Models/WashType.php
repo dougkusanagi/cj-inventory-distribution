@@ -40,6 +40,12 @@ class WashType extends Model
             ->toArray();
     }
 
+    /** @return HasMany<ProductAppearance, $this> */
+    public function productAppearances(): HasMany
+    {
+        return $this->hasMany(ProductAppearance::class);
+    }
+
     /** @return HasMany<Product, $this> */
     public function products(): HasMany
     {

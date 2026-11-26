@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WashTypes\WashTypeRequest;
+use App\Models\ProductAppearance;
 use App\Models\WashType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -23,7 +25,7 @@ class WashTypeController extends Controller
         $search = trim($request->string('search')->toString());
 
         $washTypes = WashType::query()
-            ->withCount(['products' => fn ($query) => $query->withTrashed()])
+            ->withCount(['products' => fn ($query) => $query->withTrashed(), 'productAppearances'])
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
             ->orderBy('name')
             ->paginate(15)
@@ -90,13 +92,22 @@ class WashTypeController extends Controller
     {
         Gate::authorize('delete', $washType);
 
-        if ($washType->products()->withTrashed()->exists()) {
-            throw ValidationException::withMessages([
-                'washType' => 'Tipo de lavagem em uso. Desative ou reclassifique os produtos.',
-            ]);
-        }
+        DB::transaction(function () use ($washType): void {
+            $lockedWashType = WashType::query()->lockForUpdate()->findOrFail($washType->id);
+            if (ProductAppearance::query()->where('wash_type_id', $lockedWashType->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'washType' => 'Tipo de lavagem vinculado a uma aparência. Desative o tipo de lavagem.',
+                ]);
+            }
 
-        $washType->delete();
+            if ($lockedWashType->products()->withTrashed()->exists()) {
+                throw ValidationException::withMessages([
+                    'washType' => 'Tipo de lavagem em uso. Desative ou reclassifique os produtos.',
+                ]);
+            }
+
+            $lockedWashType->delete();
+        });
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Tipo de lavagem excluído.']);
 
         return to_route('wash-types.index');

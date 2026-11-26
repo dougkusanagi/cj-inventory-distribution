@@ -37,6 +37,8 @@ e abate a quantidade ensacada. O estorno recompõe o saldo. Veja o
 
 ```mermaid
 erDiagram
+    ProductColor ||--o{ ProductAppearance : compoe
+    WashType ||--o{ ProductAppearance : compoe
     Product ||--o{ TechnicalSheet : possui
     TechnicalSheet o|--o{ ProductionBatch : orienta
     ProductionBatch o|--o{ StockOfferVolume : origina
