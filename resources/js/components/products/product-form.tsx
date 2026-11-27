@@ -794,6 +794,7 @@ export function ProductForm({
                         data={form.data}
                         options={skuOptions}
                         categories={categories}
+                        washTypes={washTypes}
                         variants={product?.variants ?? []}
                         errors={form.errors as Record<string, string>}
                         disabled={form.processing}

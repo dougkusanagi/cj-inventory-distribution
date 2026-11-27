@@ -1,1 +1,1 @@
-Adicionado — Geração de SKU por tamanho no cadastro do produto, com prévia e códigos preservados após a emissão.
+Adicionado — Geração de SKU por tamanho no cadastro do produto, com prévia da composição do código, atalhos para os cadastros pendentes, marcação da grade inteira, cópia dos SKUs emitidos e códigos preservados após a emissão.
