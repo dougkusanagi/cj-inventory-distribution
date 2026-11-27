@@ -51,7 +51,13 @@ SKUs no formulário do produto está implementada conforme o
 [ADR 0045](../adr/0045-variantes-e-emissao-de-sku.md). O
 `SkuPilotDemoSeeder` monta um ensaio do piloto em desenvolvimento, com
 SKUs numéricos e por letras e uma aparência pendente. O próximo passo é
-validar o piloto (item 4 abaixo) com os códigos reais.
+repetir o piloto (item 4 abaixo) com os códigos reais. A validação com
+dados de exemplo passou em 27/11/2026.
+
+Para a etapa 3, a loja pede apenas a quantidade de sacos. Falta decidir,
+em ADR, onde nasce a quantidade por tamanho do saldo da loja: na contagem
+da loja ao receber (recomendado, pois não muda o trabalho da fábrica) ou
+na grade obrigatória do saco na fábrica.
 
 ## Problemas identificados
 
@@ -136,10 +142,23 @@ o fluxo com dados de exemplo.
    Correções de nomes preservam os SKUs já emitidos. Definir em ADR as
    regras de alteração de uma variante já identificada, a associação
    entre produto e variante e as permissões para manter os códigos.
-4. **Validar o piloto.** Conferir a prévia e o que foi gravado com tamanhos
-   numéricos e por letras. Testar tentativa de duplicação, aparência sem
-   código, edição de cadastro existente e compatibilidade com produtos e
-   sacos legados.
+4. **Validar o piloto.** Feito em 27/11/2026 no ambiente de
+   desenvolvimento, com dados de exemplo, por um roteiro Playwright no app
+   real (18 de 18 verificações):
+   - `DEMO-CJ-0001` (calça legada com 2 sacos): modelo PAL, Azul Stone,
+     tamanhos 34 e 36 → `PAL01AZS34` e `PAL01AZS36`; depois, o 38 foi
+     acrescentado (`PAL01AZS38`). Cor, lavagem e tamanhos emitidos ficaram
+     bloqueados.
+   - `DEMO-CJ-0002` (bermuda legada): modelo MOM, Preto Clara, tamanhos P e
+     G → `MOM02PRC02` e `MOM02PRC04`.
+   - `DEMO-CJ-0003`: o SKU `MOM03PRC01` foi recusado, com indicação do
+     `DEMO-SKU-0002`; com cor e lavagem sem aparência, a prévia mostrou o
+     cadastro pendente e o servidor recusou a gravação sem perder o
+     formulário.
+   - Os sacos, as quantidades por tamanho e as movimentações de estoque não
+     mudaram. Um produto legado sem SKU salvou normalmente e o catálogo
+     continuou listando os produtos.
+   Falta repetir com os códigos reais quando a equipe aprovar.
 
 ## Integração com a loja online e adoção do SKU
 
@@ -186,7 +205,9 @@ movimentos geram registros na etapa de desenho do RFID.
    e tamanho no novo padrão? Quais cadastros exigem conferência física?
 4. Como a loja online recebe os SKUs do PCP e qual sistema publica o
    cadastro em cada canal digital?
-5. A grade por tamanho pode ser obrigatória no envio para a loja?
+5. Respondida em 27/11/2026: não. Segundo o gerente, a loja só escolhe
+   quantos sacos quer receber. A contagem por tamanho para o saldo por SKU
+   precisa vir dos sacos ou do recebimento na loja (ver Próximo passo).
 6. Resolvido no piloto. O catálogo exige login para consulta e pedido.
 7. O piloto considera cerca de três lojas. A equipe definirá as vendedoras no cadastro.
 
