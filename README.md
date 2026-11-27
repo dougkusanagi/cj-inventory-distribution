@@ -89,6 +89,13 @@ como `SKI01AZS34`. Depois da emissão, modelo, categoria, cor e lavagem
 ficam fixos; novos tamanhos podem ser acrescentados. Veja o
 [ADR 0045](docs/adr/0045-variantes-e-emissao-de-sku.md).
 
+Para ensaiar o piloto em desenvolvimento, rode
+`php artisan db:seed --class=SkuPilotDemoSeeder` (também incluído no
+`DatabaseSeeder`). Ele cria modelos, cores e aparências de exemplo, os
+produtos `DEMO-SKU-0001` (tamanhos numéricos) e `DEMO-SKU-0002` (letras)
+com SKUs emitidos e o `DEMO-SKU-0003`, cuja cor e lavagem ainda não têm
+aparência. Fora dos ambientes `local` e `testing`, o seeder não grava nada.
+
 ### Tipos de lavagem
 
 Os tipos de lavagem possuem cadastro próprio (`WashType`), com nome único,

@@ -40,5 +40,6 @@ class DatabaseSeeder extends Seeder
         $this->call(FullSizeCatalogDemoSeeder::class);
         $this->call(EdgeCaseCatalogDemoSeeder::class);
         $this->call(ProductionDemoSeeder::class);
+        $this->call(SkuPilotDemoSeeder::class);
     }
 }

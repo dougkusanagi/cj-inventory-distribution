@@ -48,7 +48,9 @@ os dois tamanhos que serão usados no piloto de SKU. Confira seus códigos
 com o padrão aprovado e cadastre-os. Os cadastros de cor, aparência,
 modelo e os códigos de categoria e tamanho estão prontos. A geração dos
 SKUs no formulário do produto está implementada conforme o
-[ADR 0045](../adr/0045-variantes-e-emissao-de-sku.md). O próximo passo é
+[ADR 0045](../adr/0045-variantes-e-emissao-de-sku.md). O
+`SkuPilotDemoSeeder` monta um ensaio do piloto em desenvolvimento, com
+SKUs numéricos e por letras e uma aparência pendente. O próximo passo é
 validar o piloto (item 4 abaixo) com os códigos reais.
 
 ## Problemas identificados
