@@ -61,6 +61,10 @@ saco já tem itens por tamanho (`stock_offer_volume_items`), mas a
 quantidade de cada tamanho é opcional (`quantity` aceita nulo). Falta
 confirmar com a fábrica se ela preenche a grade de todo saco enviado à
 loja e, então, registrar em ADR a grade obrigatória nesses sacos.
+Em 30/11/2026 o usuário avaliou que a contagem confiável por tamanho só
+será possível com o RFID. Até lá, a etapa 3 controla o saldo da loja por
+produto e por saco, sem separar por tamanho. A grade do saco, quando
+informada, é só uma referência. O saldo por SKU entra junto com o RFID.
 
 ## Problemas identificados
 
