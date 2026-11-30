@@ -89,3 +89,4 @@ ADRs iniciais:
 - [0044 — Código fixo do modelo no SKU](0044-codigo-do-modelo-no-sku.md)
 
 - [0045 — Variantes do produto e emissão do SKU](0045-variantes-e-emissao-de-sku.md)
+- [0046 — Recebimento da remessa pela loja](0046-recebimento-da-remessa-pela-loja.md)

@@ -30,7 +30,10 @@ test('seeds complete order scenarios with physical sacks and conference data', f
         ->where('code', 'DEMO-PED-CANCELED')
         ->sole();
 
-    expect(Order::query()->count())->toBe(3)
+    // O StoreReceiptDemoSeeder cria pedidos próprios; conte só os deste seeder.
+    $demo = fn ($query) => $query->where('code', 'like', 'DEMO-PED-%');
+
+    expect(Order::query()->tap($demo)->count())->toBe(3)
         ->and($pending->status)->toBe(OrderStatus::Pending)
         ->and($pending->items)->toHaveCount(2)
         ->and($completed->status)->toBe(OrderStatus::Completed)
@@ -40,9 +43,9 @@ test('seeds complete order scenarios with physical sacks and conference data', f
         ->and(StockMovement::query()->where('source', StockMovementSource::Opening)->count())->toBeGreaterThan(0)
         ->and(StockMovement::query()->where('source', StockMovementSource::Manual)->count())->toBeGreaterThan(0)
         ->and(StockMovement::query()->where('source', StockMovementSource::Order)->where('order_id', $completed->getKey())->count())->toBe(1)
-        ->and(OrderEvent::query()->count())->toBe(9)
-        ->and(OrderItem::query()->count())->toBe(5)
-        ->and(StockMovementItem::query()->count())->toBe(4)
+        ->and(OrderEvent::query()->whereHas('order', $demo)->count())->toBe(9)
+        ->and(OrderItem::query()->whereHas('order', $demo)->count())->toBe(5)
+        ->and(StockMovementItem::query()->whereHas('movement', fn ($query) => $query->whereNull('order_id')->orWhereHas('order', $demo))->count())->toBe(4)
         ->and(AuditLog::query()->count())->toBeGreaterThanOrEqual(count(AuditAction::cases()));
 
     foreach ($pending->items as $item) {
@@ -109,8 +112,10 @@ test('repairs legacy demo orders that were seeded without items', function () {
 
     $this->seed(DatabaseSeeder::class);
 
-    expect(Order::query()->count())->toBe(3)
-        ->and(OrderItem::query()->count())->toBe(5)
+    $demo = fn ($query) => $query->where('code', 'like', 'DEMO-PED-%');
+
+    expect(Order::query()->tap($demo)->count())->toBe(3)
+        ->and(OrderItem::query()->whereHas('order', $demo)->count())->toBe(5)
         ->and(Order::query()->where('code', 'DEMO-PED-PENDING')->value('status'))->toBe(OrderStatus::Pending)
         ->and(Order::query()->where('code', 'DEMO-PED-COMPLETED')->value('status'))->toBe(OrderStatus::Completed)
         ->and(Order::query()->where('code', 'DEMO-PED-CANCELED')->value('status'))->toBe(OrderStatus::Canceled);

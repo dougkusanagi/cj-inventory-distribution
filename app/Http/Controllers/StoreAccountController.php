@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,10 +77,24 @@ class StoreAccountController extends Controller
         return Inertia::render('store-account', [
             'storeName' => $user->store?->name,
             'orders' => Order::query()->where('store_id', $user->store_id)
+                ->with(['items' => fn ($query) => $query->orderBy('id')])
                 ->latest('id')->paginate(15)->through(fn (Order $order): array => [
                     'code' => $order->code,
                     'status' => $order->status->label(),
                     'submitted_at' => $order->submitted_at->toDateString(),
+                    'completed_at' => $order->completed_at?->toDateString(),
+                    'can_confirm_receipt' => $order->status === OrderStatus::Completed && $order->received_at === null,
+                    'received_at' => $order->received_at?->toDateString(),
+                    'receipt_note' => $order->receipt_note,
+                    'total_quantity' => $order->items->sum('total_quantity'),
+                    'items' => $order->items->map(fn (OrderItem $item): array => [
+                        'id' => $item->id,
+                        'volume_code' => $item->volume_code_snapshot,
+                        'product_code' => $item->product_code_snapshot,
+                        'product_name' => $item->product_name_snapshot,
+                        'total_quantity' => $item->total_quantity,
+                        'missing_at_receipt' => $item->missing_at_receipt,
+                    ])->values()->all(),
                 ]),
             'canManagePasskeys' => $canManagePasskeys && $confirmed,
             'needsPasskeyConfirmation' => $canManagePasskeys && ! $confirmed,

@@ -24,12 +24,15 @@ use Illuminate\Validation\ValidationException;
  * @property string|null $whatsapp
  * @property string|null $notes
  * @property OrderStatus $status
+ * @property Carbon|null $received_at
+ * @property int|null $received_by
+ * @property string|null $receipt_note
  * @property string|null $cancellation_reason
  * @property Carbon $submitted_at
  * @property Carbon|null $completed_at
  * @property Carbon|null $canceled_at
  */
-#[Fillable(['code', 'idempotency_key', 'idempotency_payload_hash', 'store_id', 'store_name', 'requester_name', 'whatsapp', 'notes', 'status', 'cancellation_reason', 'submitted_at', 'completed_at', 'canceled_at'])]
+#[Fillable(['code', 'idempotency_key', 'idempotency_payload_hash', 'store_id', 'store_name', 'requester_name', 'whatsapp', 'notes', 'status', 'cancellation_reason', 'submitted_at', 'completed_at', 'received_at', 'received_by', 'receipt_note', 'canceled_at'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -89,6 +92,7 @@ class Order extends Model
             'status' => OrderStatus::class,
             'submitted_at' => 'datetime',
             'completed_at' => 'datetime',
+            'received_at' => 'datetime',
             'canceled_at' => 'datetime',
         ];
     }

@@ -152,6 +152,9 @@ export default function ShowOrder({ order }: { order: Order }) {
               : progress.divergences > 0
                 ? `Resolva ${progress.divergences} divergência${progress.divergences === 1 ? '' : 's'} antes de finalizar.`
                 : null;
+    const missingCount = (order.items ?? []).filter(
+        (item) => item.missing_at_receipt,
+    ).length;
     const statusVariant =
         order.status === 'pending'
             ? 'secondary'
@@ -293,6 +296,22 @@ export default function ShowOrder({ order }: { order: Order }) {
                                 {order.total_quantity === 1 ? 'peça' : 'peças'}
                             </dd>
                         </div>
+                        {order.status === 'completed' && (
+                            <div className="grid gap-1 sm:col-span-2 lg:col-span-4">
+                                <dt className="text-xs font-medium text-muted-foreground">
+                                    Recebimento pela loja
+                                </dt>
+                                <dd className="text-sm">
+                                    {order.received_at
+                                        ? `Confirmado em ${new Date(order.received_at).toLocaleString('pt-BR')}${
+                                              missingCount > 0
+                                                  ? ` com ${missingCount} ${missingCount === 1 ? 'saco faltando' : 'sacos faltando'}`
+                                                  : ', com todos os sacos'
+                                          }${order.receipt_note ? `: “${order.receipt_note}”` : '.'}`
+                                        : 'Aguardando a loja confirmar.'}
+                                </dd>
+                            </div>
+                        )}
                         <div className="grid gap-1 sm:col-span-2 lg:col-span-4">
                             <dt className="text-xs font-medium text-muted-foreground">
                                 Observações
@@ -507,6 +526,11 @@ export default function ShowOrder({ order }: { order: Order }) {
                                             <span className="text-destructive">
                                                 {item.divergence_note}
                                             </span>
+                                        )}
+                                        {item.missing_at_receipt && (
+                                            <Badge variant="destructive">
+                                                Não chegou na loja
+                                            </Badge>
                                         )}
                                     </div>
                                     <StockSizeBreakdown sizes={item.sizes} />

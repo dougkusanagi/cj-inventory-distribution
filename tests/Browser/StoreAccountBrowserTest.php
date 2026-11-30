@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\OrderStatus;
 use App\Enums\UserRole;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Support\Facades\URL;
@@ -64,6 +67,43 @@ it('lets an administrator create a seller and prepare the WhatsApp invite', func
         ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
         ->assertNoJavaScriptErrors()
         ->screenshot(filename: "acesso-loja-envio-{$width}");
+})->with([
+    'celular' => [390, 844],
+    'desktop' => [1366, 900],
+]);
+
+it('lets the store confirm a delivery and report a missing sack', function (int $width, int $height) {
+    $store = Store::factory()->create(['name' => 'Loja Centro · Crônicas Jeans']);
+    $seller = User::factory()->create(['role' => UserRole::Store, 'store_id' => $store->id]);
+    $order = Order::factory()->create([
+        'store_id' => $store->id,
+        'store_name' => $store->name,
+        'status' => OrderStatus::Completed,
+        'completed_at' => now(),
+    ]);
+    $items = collect(['SC-000101', 'SC-000102'])->map(fn (string $code) => OrderItem::factory()->create([
+        'order_id' => $order->id,
+        'volume_code_snapshot' => $code,
+        'product_name_snapshot' => 'Calça Pantalona Cintura Altíssima com Pregas Duplas',
+    ]));
+    $this->actingAs($seller);
+
+    visit(route('store-account.show', [], false))->resize($width, $height)
+        ->assertSee('Confirme o que chegou')
+        ->assertSee('Confirmar que tudo chegou')
+        ->click('[aria-label="Saco SC-000102 chegou"]')
+        ->assertSee('Confirmar com 1 saco faltando')
+        ->fill("#receipt-note-{$order->code}", 'Veio só um saco na remessa.')
+        ->screenshot(filename: "recebimento-loja-faltando-{$width}")
+        ->press('Confirmar com 1 saco faltando')
+        ->assertSee('Recebido com 1 saco faltando')
+        ->assertSee('Faltou: SC-000102')
+        ->assertDontSee('Confirme o que chegou')
+        ->assertNoJavaScriptErrors()
+        ->screenshot(filename: "recebimento-loja-confirmado-{$width}");
+
+    expect($items[1]->refresh()->missing_at_receipt)->toBeTrue()
+        ->and($items[0]->refresh()->missing_at_receipt)->toBeFalse();
 })->with([
     'celular' => [390, 844],
     'desktop' => [1366, 900],

@@ -268,6 +268,8 @@ class OrderController extends Controller
             'notes' => $order->notes,
             'cancellation_reason' => $order->cancellation_reason,
             'completed_at' => $order->completed_at?->toISOString(),
+            'received_at' => $order->received_at?->toISOString(),
+            'receipt_note' => $order->receipt_note,
             'canceled_at' => $order->canceled_at?->toISOString(),
             'items' => $order->items->map(fn (OrderItem $item): array => [
                 'id' => $item->id,
@@ -285,6 +287,7 @@ class OrderController extends Controller
                 'checked_at' => $item->checked_at?->toISOString(),
                 'divergence_note' => $item->divergence_note,
                 'divergence_resolved_at' => $item->divergence_resolved_at?->toISOString(),
+                'missing_at_receipt' => $item->missing_at_receipt,
             ])->values()->all(),
             'events' => $order->events->map(fn ($event): array => [
                 'id' => $event->id,

@@ -14,6 +14,7 @@ enum OrderEventType: string
     case CheckUndone = 'check_undone';
     case DivergenceReported = 'divergence_reported';
     case DivergenceResolved = 'divergence_resolved';
+    case Received = 'received';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum OrderEventType: string
             self::CheckUndone => 'Conferência desfeita',
             self::DivergenceReported => 'Divergência registrada',
             self::DivergenceResolved => 'Divergência resolvida',
+            self::Received => 'Recebimento confirmado pela loja',
         };
     }
 }

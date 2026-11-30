@@ -121,6 +121,7 @@ export type OrderItem = {
     checked_at: string | null;
     divergence_note: string | null;
     divergence_resolved_at: string | null;
+    missing_at_receipt?: boolean;
 };
 
 export type OrderEvent = {
@@ -151,6 +152,8 @@ export type Order = {
     };
     submitted_at: string;
     completed_at?: string | null;
+    received_at?: string | null;
+    receipt_note?: string | null;
     canceled_at?: string | null;
     items?: OrderItem[];
     events?: OrderEvent[];

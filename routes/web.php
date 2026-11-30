@@ -23,6 +23,7 @@ use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\StockMovementReversalController;
 use App\Http\Controllers\StoreAccountController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\StoreOrderReceiptController;
 use App\Http\Controllers\TechnicalSheetController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserPasswordLinkController;
@@ -45,6 +46,9 @@ Route::post('convite/loja/{user}', [StoreAccountController::class, 'accept'])
     ->middleware(['guest', 'signed:relative', 'throttle:10,1'])->name('store-account.accept');
 Route::get('minha-loja', [StoreAccountController::class, 'show'])
     ->middleware('auth')->name('store-account.show');
+
+Route::post('minha-loja/pedidos/{order:code}/recebimento', StoreOrderReceiptController::class)
+    ->middleware(['auth', 'throttle:30,1'])->name('store-account.receipt');
 
 Route::get('minha-loja/confirmar-senha', [StoreAccountController::class, 'confirmPasskeys'])
     ->middleware(['auth', 'password.confirm'])->name('store-account.confirm-passkeys');

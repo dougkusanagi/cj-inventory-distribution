@@ -66,6 +66,12 @@ será possível com o RFID. Até lá, a etapa 3 controla o saldo da loja por
 produto e por saco, sem separar por tamanho. A grade do saco, quando
 informada, é só uma referência. O saldo por SKU entra junto com o RFID.
 
+A confirmação de recebimento por saco em Minha loja está implementada
+conforme o [ADR 0046](../adr/0046-recebimento-da-remessa-pela-loja.md),
+com o `StoreReceiptDemoSeeder` para ensaio. Próximos passos da etapa 3:
+validar o fluxo com a loja piloto, definir como a fábrica trata um saco
+faltante e decidir em ADR o saldo da loja por produto.
+
 ## Problemas identificados
 
 | # | Problema | Onde | Gravidade |

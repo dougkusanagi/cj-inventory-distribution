@@ -96,6 +96,16 @@ produtos `DEMO-SKU-0001` (tamanhos numéricos) e `DEMO-SKU-0002` (letras)
 com SKUs emitidos e o `DEMO-SKU-0003`, cuja cor e lavagem ainda não têm
 aparência. Fora dos ambientes `local` e `testing`, o seeder não grava nada.
 
+A vendedora confirma em Minha loja quais sacos de cada pedido finalizado
+chegaram e informa o que aconteceu com os que faltaram. O pedido no painel
+mostra o resultado. Veja o
+[ADR 0046](docs/adr/0046-recebimento-da-remessa-pela-loja.md). Para ensaiar,
+rode `php artisan db:seed --class=StoreReceiptDemoSeeder` (também incluído no
+`DatabaseSeeder`). Ele cria uma loja de exemplo, a conta `loja@example.com`
+(senha `password`) e três pedidos finalizados: um a conferir, um recebido
+completo e um com um saco faltando. Fora de `local` e `testing`, não grava
+nada.
+
 ### Tipos de lavagem
 
 Os tipos de lavagem possuem cadastro próprio (`WashType`), com nome único,
