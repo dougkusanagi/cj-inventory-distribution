@@ -54,10 +54,13 @@ SKUs numéricos e por letras e uma aparência pendente. O próximo passo é
 repetir o piloto (item 4 abaixo) com os códigos reais. A validação com
 dados de exemplo passou em 27/11/2026.
 
-Para a etapa 3, a loja pede apenas a quantidade de sacos. Falta decidir,
-em ADR, onde nasce a quantidade por tamanho do saldo da loja: na contagem
-da loja ao receber (recomendado, pois não muda o trabalho da fábrica) ou
-na grade obrigatória do saco na fábrica.
+Para a etapa 3, a loja pede apenas a quantidade de sacos. Em 30/11/2026 o
+gerente informou que a loja não conta as peças por tamanho ao receber.
+Assim, a quantidade por tamanho do saldo da loja só pode vir do saco. O
+saco já tem itens por tamanho (`stock_offer_volume_items`), mas a
+quantidade de cada tamanho é opcional (`quantity` aceita nulo). Falta
+confirmar com a fábrica se ela preenche a grade de todo saco enviado à
+loja e, então, registrar em ADR a grade obrigatória nesses sacos.
 
 ## Problemas identificados
 
@@ -208,6 +211,7 @@ movimentos geram registros na etapa de desenho do RFID.
 5. Respondida em 27/11/2026: não. Segundo o gerente, a loja só escolhe
    quantos sacos quer receber. A contagem por tamanho para o saldo por SKU
    precisa vir dos sacos ou do recebimento na loja (ver Próximo passo).
+   Em 30/11/2026: a loja não conta ao receber; a grade vem do saco.
 6. Resolvido no piloto. O catálogo exige login para consulta e pedido.
 7. O piloto considera cerca de três lojas. A equipe definirá as vendedoras no cadastro.
 
