@@ -18,7 +18,7 @@ test('entity states expose the labels used by the CRUD interfaces', function (st
         'Pedido registrado', 'Dados do pedido atualizados', 'Pedido cancelado',
         'Pedido finalizado', 'Saco marcado como separado', 'Separação desfeita',
         'Saco conferido', 'Conferência desfeita', 'Divergência registrada',
-        'Divergência resolvida',
+        'Divergência resolvida', 'Recebimento confirmado pela loja',
     ]],
     'product lines' => [ProductLine::class, ['Slim', 'Plus']],
     'stock offer types' => [StockOfferType::class, ['Reposição', 'Grade Nova', 'Grade Furada']],
