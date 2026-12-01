@@ -529,5 +529,30 @@
                 "text": "Consulte quantas peças constam em pedidos finalizados por loja e quantas ficaram sem destino vinculado."
             }
         ]
+    },
+    {
+        "id": "2026-12-01-acesso-lojas-sku-recebimento",
+        "title": "Acesso das lojas, SKUs e recebimento de pedidos",
+        "merged_at": "2026-12-01T16:32:30-03:00",
+        "pr_number": 0,
+        "details_file": "2026-12-01-acesso-lojas-sku-recebimento.md",
+        "changes": [
+            {
+                "category": "added",
+                "text": "Convide vendedoras pelo WhatsApp para fazer pedidos de reposição e acompanhar os pedidos da própria loja."
+            },
+            {
+                "category": "added",
+                "text": "Cadastre cores, aparências e modelos e gere automaticamente um SKU por tamanho no cadastro do produto."
+            },
+            {
+                "category": "added",
+                "text": "Confirme em Minha loja quais sacos chegaram. A fábrica consulta os sacos faltantes e a observação no pedido."
+            },
+            {
+                "category": "improved",
+                "text": "A listagem de produtos usa o layout definitivo dos cartões, com busca e acesso aos detalhes de estoque."
+            }
+        ]
     }
 ]
