@@ -512,5 +512,22 @@
                 "text": "Consulte a revisão usada no lote e vincule o lote aos sacos na entrada de estoque para abater as peças que aguardam ensacamento."
             }
         ]
+    },
+    {
+        "id": "2026-12-02-abas-identificaveis",
+        "title": "Abas identificáveis no navegador",
+        "merged_at": "2026-12-02T12:00:00-03:00",
+        "pr_number": 0,
+        "details_file": "2026-12-02-abas-identificaveis.md",
+        "changes": [
+            {
+                "category": "changed",
+                "text": "O título da aba começa por “Inventário”, e a aba mostra um quadrado azul com o C da Crônicas."
+            },
+            {
+                "category": "changed",
+                "text": "Na cópia local, o ícone fica cinza e tracejado, o título começa com “○” e uma faixa fina aparece no topo da tela."
+            }
+        ]
     }
 ]
