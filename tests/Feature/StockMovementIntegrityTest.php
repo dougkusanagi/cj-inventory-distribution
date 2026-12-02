@@ -97,6 +97,24 @@ test('restoring a product restores its soft-deleted stock tree without resurrect
         ->and($volume->fresh()->current_order_id)->toBeNull();
 });
 
+test('a size conflict rolls back restoration of the entire product stock tree', function () {
+    $product = Product::factory()->create();
+    $volume = $product->stockVolumes()->create(['total_quantity' => 0]);
+    $originalItem = $volume->items()->create(['size' => 'M', 'is_active' => true]);
+    $product->delete();
+    $replacementItem = $volume->items()->create(['size' => 'm', 'is_active' => true]);
+
+    expect(fn () => $product->restore())->toThrow(
+        ValidationException::class,
+        'A restauração conflita com um registro ativo. Revise os tamanhos antes de restaurar.',
+    );
+
+    $this->assertSoftDeleted($product);
+    $this->assertSoftDeleted($volume);
+    $this->assertSoftDeleted($originalItem);
+    $this->assertNotSoftDeleted($replacementItem);
+});
+
 test('the catalog tolerates a historically deleted category', function () {
     $category = Category::factory()->create(['name' => 'Categoria removida']);
     $product = Product::factory()->create(['category_id' => $category->id]);

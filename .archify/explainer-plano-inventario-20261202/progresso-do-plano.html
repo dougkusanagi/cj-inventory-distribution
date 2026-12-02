@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progresso do plano · CJ Stock Distribution</title>
+<style>
+:root{color-scheme:light dark}
+body{color:var(--foreground,CanvasText);font:16px/1.45 var(--font-sans,system-ui)}
+main{max-width:760px;margin:20px auto}
+h1{font-size:1.4rem;margin:0 0 4px}
+p{margin:0 0 16px}
+.bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:24px;gap:3px;border-radius:99px;overflow:hidden}
+.bar span,.dot{background:var(--stage)}
+.bar .in-progress{background:repeating-linear-gradient(135deg,var(--stage) 0 6px,color-mix(in srgb,var(--stage) 44%,transparent) 6px 12px)}
+.bar .planned{background:color-mix(in srgb,var(--stage) 27%,transparent)}
+.catalog{--stage:#25845c}.stock{--stage:#287cd1}.factory{--stage:#8957bd}.pilot{--stage:#ce751b}.online{--stage:#ba4b84}.planning{--stage:#ac8830}.rfid{--stage:#168789}
+ul{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px 16px}
+li{display:flex;gap:9px;align-items:baseline}.dot{flex:0 0 10px;height:10px;border-radius:50%}
+small{display:block;font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Progresso do plano</h1>
+<p><strong>1 de 7 etapas concluída</strong> · 3 em andamento · 3 previstas</p>
+<div class="bar" role="img" aria-label="Sete etapas em ordem. Uma concluída, três em andamento e três previstas.">
+<span class="catalog"></span><span class="stock in-progress"></span><span class="factory in-progress"></span><span class="pilot in-progress"></span><span class="online planned"></span><span class="planning planned"></span><span class="rfid planned"></span>
+</div>
+<ul aria-label="Legenda por etapa">
+<li class="catalog"><span class="dot"></span><div><strong>Catálogo e pedidos</strong><small>Concluída · fluxo principal implementado</small></div></li>
+<li class="stock"><span class="dot"></span><div><strong>Estoque e auditoria</strong><small>Em andamento · falta o aceite do estoque</small></div></li>
+<li class="factory"><span class="dot"></span><div><strong>Produção e fichas técnicas</strong><small>Em andamento · falta adoção na fábrica</small></div></li>
+<li class="pilot"><span class="dot"></span><div><strong>Lojas e piloto de SKU</strong><small>Em andamento · falta validar com dados reais</small></div></li>
+<li class="online"><span class="dot"></span><div><strong>Integração com a loja online</strong><small>Prevista</small></div></li>
+<li class="planning"><span class="dot"></span><div><strong>Planejamento de produção</strong><small>Prevista · avaliar ordens de produção</small></div></li>
+<li class="rfid"><span class="dot"></span><div><strong>RFID e saldo por SKU</strong><small>Prevista</small></div></li>
+</ul>
+<small>Cor sólida indica conclusão. Listras indicam andamento. Cor suave indica etapa prevista. Cada divisão representa uma etapa e tem a mesma largura.</small>
+</main>
+</body>
+</html>

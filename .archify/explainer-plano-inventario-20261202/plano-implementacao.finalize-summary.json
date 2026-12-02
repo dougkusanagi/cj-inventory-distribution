@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/candidate.archify.md",
+    "sha256": "596ba54371f6db4f0bea3113b32a27db0fe794a5182a162458b066bdf5926b1b",
+    "bytes": 4973
+  },
+  "artifact": {
+    "path": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+    "sha256": "40aef5303b49e79d76dd8f79c306d511e31d348b69aefd5caa0250e22511d615",
+    "bytes": 377800
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.finalize.json",
+    "summaryReceipt": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.finalize-summary.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-02T10:23:27.061Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-02T10:23:27.061Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 283,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

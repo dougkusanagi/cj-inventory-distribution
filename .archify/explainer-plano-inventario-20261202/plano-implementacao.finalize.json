@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-12-02T11:19:51.303Z",
+  "specification": {
+    "path": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/candidate.archify.md",
+    "sha256": "596ba54371f6db4f0bea3113b32a27db0fe794a5182a162458b066bdf5926b1b",
+    "bytes": 4973
+  },
+  "artifact": {
+    "path": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+    "sha256": "40aef5303b49e79d76dd8f79c306d511e31d348b69aefd5caa0250e22511d615",
+    "bytes": 377800
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/home/servidor/.local/share/vite-plus/js_runtime/node/26.14.0/bin/node",
+        "/home/servidor/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "explainer",
+        "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/candidate.archify.md",
+        "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/servidor/www/inventario",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "596ba54371f6db4f0bea3113b32a27db0fe794a5182a162458b066bdf5926b1b",
+          "bytes": 4973
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 171,
+      "command": [
+        "/home/servidor/.local/share/vite-plus/js_runtime/node/26.14.0/bin/node",
+        "/home/servidor/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "explainer",
+        "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/candidate.archify.md",
+        "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/servidor/www/inventario",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "6a9aa202-6dd8-4e60-9ddb-f8d3a9669df4",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/candidate.archify.md",
+        "output": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+        "explainer": {
+          "preparedSha256": "fcb31a1862a2d3b81bec2cc9ccf872767961c3e5a708cf1cab05961e5388314c",
+          "dependencies": [
+            {
+              "kind": "repository",
+              "id": "roadmap",
+              "path": "docs/ROADMAP.md",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "596188fa5173649a5d6e21c6df14d7fb551c60647491475724ffe2ed867c24c9",
+              "bytes": 39209
+            },
+            {
+              "kind": "repository",
+              "id": "estoque",
+              "path": "docs/ROADMAP.md",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "596188fa5173649a5d6e21c6df14d7fb551c60647491475724ffe2ed867c24c9",
+              "bytes": 39209
+            },
+            {
+              "kind": "repository",
+              "id": "producao",
+              "path": "docs/plans/painel-de-producao.md",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "ebc553b875973a6b1ada35b9c9543211cad39a0c4cf76501202e111aec7f10db",
+              "bytes": 8385
+            },
+            {
+              "kind": "repository",
+              "id": "lojas",
+              "path": "docs/plans/lojas-estoques-rfid.md",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "debb9bc7c47070269f2f31d9b14e01806177c5a7ff577e345afe29df4d5a124b",
+              "bytes": 17978
+            },
+            {
+              "kind": "repository",
+              "id": "integracao",
+              "path": "docs/plans/lojas-estoques-rfid.md",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "debb9bc7c47070269f2f31d9b14e01806177c5a7ff577e345afe29df4d5a124b",
+              "bytes": 17978
+            },
+            {
+              "kind": "repository",
+              "id": "rotas",
+              "path": "routes/web.php",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "d7b841f230a51ccd135d92cc2348cd954c2f73194166d8dea9751f239112910d",
+              "bytes": 11133
+            },
+            {
+              "kind": "repository",
+              "id": "operacoes",
+              "path": "routes/web.php",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "d7b841f230a51ccd135d92cc2348cd954c2f73194166d8dea9751f239112910d",
+              "bytes": 11133
+            },
+            {
+              "kind": "repository",
+              "id": "serializacao",
+              "path": "app/Actions/Stock/StockMutation.php",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "bd6092b235046fa4c625ce0c45fb78eea06662ccc7cbbbd4b378764b3b117da6",
+              "bytes": 648
+            },
+            {
+              "kind": "repository",
+              "id": "saida",
+              "path": "app/Http/Controllers/StockExitController.php",
+              "revision": "c349066b9aff56e49e07a93cef1710790dee78e3",
+              "sha256": "a42e95e1eeb47acc3808fef43e184f455c05835f723002a75693dccc2da6a09d",
+              "bytes": 3331
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "596ba54371f6db4f0bea3113b32a27db0fe794a5182a162458b066bdf5926b1b",
+          "bytes": 4973
+        },
+        "artifact": {
+          "sha256": "40aef5303b49e79d76dd8f79c306d511e31d348b69aefd5caa0250e22511d615",
+          "bytes": 377800
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 77,
+      "command": [
+        "/home/servidor/.local/share/vite-plus/js_runtime/node/26.14.0/bin/node",
+        "/home/servidor/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "40aef5303b49e79d76dd8f79c306d511e31d348b69aefd5caa0250e22511d615",
+          "bytes": 377800
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "38 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "9 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": []
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "6a9aa202-6dd8-4e60-9ddb-f8d3a9669df4"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.finalize.json",
+    "summaryReceipt": "/home/servidor/www/inventario/.archify/explainer-plano-inventario-20261202/plano-implementacao.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-12-02T11:19:51.586Z",
+  "durationMs": 283,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-02T10:23:27.061Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-02T10:23:27.061Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  }
+}
