@@ -8,7 +8,14 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = 'Inventário';
+// Marca a aba das cópias locais (o servidor define a meta em partials/favicon).
+const ambienteLocal =
+    typeof document !== 'undefined' &&
+    document
+        .querySelector('meta[name="cj-ambiente"]')
+        ?.getAttribute('content') === 'local';
+const marcaLocal = ambienteLocal ? '○ ' : '';
 
 if (import.meta.env.VITE_SENTRY_DSN) {
     Sentry.init({
@@ -31,7 +38,8 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 }
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) =>
+        `${marcaLocal}${title ? `${appName} · ${title}` : appName}`,
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
