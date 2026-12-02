@@ -9,14 +9,14 @@ function renderFaviconPara(string $url, array $dados = []): string
     return view('partials.favicon', $dados)->render();
 }
 
-test('endereços locais usam o favicon cinza, a faixa e a meta de ambiente local', function (string $url) {
+test('endereços locais usam o favicon cinza e a meta de ambiente local, sem faixa no topo', function (string $url) {
     $html = renderFaviconPara($url);
 
     expect($html)
         ->toContain('<meta name="cj-ambiente" content="local">')
         ->toContain('/favicons/local.svg')
         ->toContain('/favicons/local.png')
-        ->toContain('html::before')
+        ->not->toContain('html::before')
         ->not->toContain('/favicons/producao');
 })->with([
     'domínio .test' => 'http://sistema.test/login',
