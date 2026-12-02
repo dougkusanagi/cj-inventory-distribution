@@ -1,8 +1,15 @@
 import { usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { PrinterIcon } from '@phosphor-icons/react';
+import { useRef, useState } from 'react';
 import { flushSync, createPortal } from 'react-dom';
 import { formatMoney } from '@/components/ui/amount-inputs';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type {
     CostLine,
     CostSummary,
@@ -21,24 +28,38 @@ type PrintCosts = {
     sales: { name: string; price: string }[];
     summary?: CostSummary;
 };
+type PrintMode = 'technical' | 'blank' | 'costs';
+
+const printLabels: Record<PrintMode, string> = {
+    technical: 'Imprimir ficha técnica',
+    blank: 'Imprimir ficha em branco',
+    costs: 'Imprimir custos',
+};
 
 export function PrintSheet({
     product,
     sheet,
     materials,
-    costs,
+    costs: costData,
     dirty,
-    blank,
+    showOptions = false,
 }: {
     product: SheetProduct;
     sheet: Sheet;
     materials: PrintMaterial[];
     costs?: PrintCosts;
     dirty?: boolean;
-    blank?: boolean;
+    showOptions?: boolean;
 }) {
     const { locale } = usePage().props;
-    const [printing, setPrinting] = useState(false);
+    const [printing, setPrinting] = useState<PrintMode | null>(null);
+    const pendingPrint = useRef<PrintMode | null>(null);
+    const costs = printing === 'costs' ? costData : undefined;
+    const blank = printing === 'blank';
+    const printModes: PrintMode[] = costData
+        ? ['technical', 'blank', 'costs']
+        : ['technical', 'blank'];
+    const defaultMode = costData ? 'costs' : 'technical';
     const quantity = new Intl.NumberFormat(locale, {
         maximumFractionDigits: 3,
     });
@@ -54,8 +75,8 @@ export function PrintSheet({
           ? 'Ficha de custos'
           : 'Ficha técnica';
 
-    function print() {
-        flushSync(() => setPrinting(true));
+    function print(mode: PrintMode) {
+        flushSync(() => setPrinting(mode));
         const bodyStyle = document.body.style;
         const position = bodyStyle.getPropertyValue('position');
         const priority = bodyStyle.getPropertyPriority('position');
@@ -71,7 +92,7 @@ export function PrintSheet({
                 if (position === 'fixed') {
                     bodyStyle.setProperty('position', position, priority);
                 }
-                setPrinting(false);
+                setPrinting(null);
             },
             { once: true },
         );
@@ -80,18 +101,52 @@ export function PrintSheet({
 
     return (
         <>
-            <Button
-                type="button"
-                variant="outline"
-                className="h-11"
-                onClick={print}
-            >
-                {blank
-                    ? 'Imprimir ficha em branco'
-                    : costs
-                      ? 'Imprimir custos'
-                      : 'Imprimir ficha técnica'}
-            </Button>
+            {showOptions ? (
+                <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="h-11"
+                        >
+                            <PrinterIcon />
+                            Imprimir
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        align="end"
+                        onCloseAutoFocus={() => {
+                            const mode = pendingPrint.current;
+                            pendingPrint.current = null;
+
+                            if (mode) {
+                                requestAnimationFrame(() => print(mode));
+                            }
+                        }}
+                    >
+                        {printModes.map((mode) => (
+                            <DropdownMenuItem
+                                key={mode}
+                                className="min-h-11"
+                                onSelect={() => {
+                                    pendingPrint.current = mode;
+                                }}
+                            >
+                                {printLabels[mode]}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ) : (
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={() => print(defaultMode)}
+                >
+                    {printLabels[defaultMode]}
+                </Button>
+            )}
             {printing &&
                 createPortal(
                     <article className="technical-sheet-print">

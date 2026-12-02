@@ -1,4 +1,18 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import {
+    ArchiveIcon,
+    ArrowLeftIcon,
+    ArrowUUpLeftIcon,
+    CheckCircleIcon,
+    ClipboardTextIcon,
+    ClockIcon,
+    DotsThreeIcon,
+    NotePencilIcon,
+    PaperPlaneTiltIcon,
+    PencilSimpleIcon,
+    ReceiptIcon,
+} from '@phosphor-icons/react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import ImageCarousel from '@/components/image-carousel';
 import InputError from '@/components/input-error';
@@ -6,8 +20,15 @@ import { formatMoney } from '@/components/ui/amount-inputs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import {
     index,
     product as productRoute,
@@ -29,24 +50,47 @@ import { TechnicalEditor } from './technical-editor';
 
 const actions = {
     draft: {
+        icon: ArrowUUpLeftIcon,
         label: 'Devolver ao rascunho',
         description: 'Explique o que deve ser corrigido na ficha.',
     },
     in_review: {
+        icon: PaperPlaneTiltIcon,
         label: 'Enviar para revisão',
         description:
             'O Administrador poderá conferir os custos e aprovar a ficha.',
     },
     approved: {
+        icon: CheckCircleIcon,
         label: 'Aprovar revisão',
         description:
             'A ficha guardará os preços vigentes. A aprovação substitui a revisão aprovada anterior.',
     },
     obsolete: {
+        icon: ArchiveIcon,
         label: 'Marcar como obsoleta',
         description: 'A revisão ficará disponível no histórico e sairá de uso.',
     },
-} satisfies Record<Status, { label: string; description: string }>;
+} satisfies Record<
+    Status,
+    { icon: PhosphorIcon; label: string; description: string }
+>;
+
+const statusStyles = {
+    draft: { icon: PencilSimpleIcon, className: '' },
+    in_review: {
+        icon: ClockIcon,
+        className: 'bg-amber-500/12 text-amber-900 dark:text-amber-200',
+    },
+    approved: {
+        icon: CheckCircleIcon,
+        className: 'bg-emerald-500/12 text-emerald-900 dark:text-emerald-200',
+    },
+    obsolete: {
+        icon: ArchiveIcon,
+        className: 'bg-muted text-muted-foreground',
+    },
+} satisfies Record<Status, { icon: PhosphorIcon; className: string }>;
 
 function TransitionForm({
     target,
@@ -99,6 +143,126 @@ function TransitionForm({
     );
 }
 
+function CostOverview({
+    costs,
+    materials,
+    editable,
+    onEdit,
+}: {
+    costs: Costs;
+    materials: MaterialLine[];
+    editable: boolean;
+    onEdit: (button: HTMLButtonElement) => void;
+}) {
+    const { locale } = usePage().props;
+    const money = (value: string | null) =>
+        value === null ? null : formatMoney(value, locale);
+    const percentage = new Intl.NumberFormat(locale, {
+        style: 'percent',
+        maximumFractionDigits: 2,
+    });
+    const percent = (value: string | null) =>
+        value === null ? null : percentage.format(Number(value) / 100);
+    const materialNames = new Map(
+        materials.map((item) => [item.id, item.material_name]),
+    );
+
+    return (
+        <section aria-labelledby="sheet-costs" className="min-w-0">
+            <Card className="gap-4 p-4 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2
+                        id="sheet-costs"
+                        className="flex items-center gap-2 text-lg font-semibold"
+                    >
+                        <ReceiptIcon className="size-5 text-highlight" />
+                        Custos
+                    </h2>
+                    {editable && (
+                        <Button
+                            variant="outline"
+                            className="h-11 w-full sm:w-auto"
+                            onClick={(event) => onEdit(event.currentTarget)}
+                        >
+                            <PencilSimpleIcon />
+                            Editar custos
+                        </Button>
+                    )}
+                </div>
+                <dl className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-lg bg-muted/70 px-3 py-2.5 text-sm">
+                    <dt className="font-semibold">Custo comum</dt>
+                    <dd className="font-semibold text-highlight tabular-nums">
+                        {costs.summary.baseTotal === null
+                            ? 'Faltam preços vigentes'
+                            : money(costs.summary.baseTotal)}
+                    </dd>
+                </dl>
+                {costs.items.length > 0 && (
+                    <dl className="grid gap-2 text-sm">
+                        {costs.items.map((item) => (
+                            <div
+                                className="flex items-baseline justify-between gap-3"
+                                key={item.cost_item_id}
+                            >
+                                <dt className="min-w-0 wrap-anywhere text-muted-foreground">
+                                    {item.cost_name}
+                                </dt>
+                                <dd className="max-w-[70%] text-right font-medium wrap-anywhere tabular-nums">
+                                    {money(item.amount)}
+                                    {item.surcharge_value !== null &&
+                                        ` + ${item.surcharge_type === 'fixed' ? money(item.surcharge_value) : percent(item.surcharge_value)}`}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+                {costs.summary.lines.length > 0 && (
+                    <ul className="divide-y border-t">
+                        {costs.summary.lines.map((line) => {
+                            const details: [string, string | null][] = [
+                                [
+                                    'Custo do insumo',
+                                    money(line.material_cost) ??
+                                        'Sem preço vigente',
+                                ],
+                                ['Custo total', money(line.total)],
+                                ['Venda', money(line.sale_price)],
+                                ['Lucro', money(line.profit)],
+                                ['Margem', percent(line.margin)],
+                            ];
+
+                            return (
+                                <li className="py-3.5 last:pb-0" key={line.id}>
+                                    <h3 className="text-sm font-semibold wrap-anywhere">
+                                        {materialNames.get(line.id)}
+                                    </h3>
+                                    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                                        {details.map(([label, value]) =>
+                                            value === null ? null : (
+                                                <div
+                                                    key={label}
+                                                    className="min-w-0"
+                                                >
+                                                    <dt className="text-xs text-muted-foreground">
+                                                        {label}
+                                                    </dt>
+                                                    <dd className="font-medium wrap-anywhere tabular-nums">
+                                                        {value}
+                                                    </dd>
+                                                </div>
+                                            ),
+                                        )}
+                                    </dl>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </Card>
+        </section>
+    );
+}
+
 export default function ShowTechnicalSheet({
     product,
     sheet,
@@ -116,13 +280,11 @@ export default function ShowTechnicalSheet({
         null,
     );
     const trigger = useRef<HTMLButtonElement | null>(null);
+    const revisionMenuTrigger = useRef<HTMLButtonElement | null>(null);
+    const heading = useRef<HTMLHeadingElement | null>(null);
     const { locale } = usePage().props;
     const quantity = new Intl.NumberFormat(locale, {
         maximumFractionDigits: 3,
-    });
-    const percentage = new Intl.NumberFormat(locale, {
-        style: 'percent',
-        maximumFractionDigits: 2,
     });
     const open = (
         target: NonNullable<typeof editor>,
@@ -133,261 +295,332 @@ export default function ShowTechnicalSheet({
     };
     const close = () => {
         setEditor(null);
-        requestAnimationFrame(
-            () => trigger.current?.isConnected && trigger.current.focus(),
+        requestAnimationFrame(() =>
+            (trigger.current?.isConnected
+                ? trigger.current
+                : heading.current
+            )?.focus(),
         );
     };
-    const availableActions: Status[] = [];
+    const canEditCosts =
+        !product.archived &&
+        (sheet.status === 'draft' || sheet.status === 'in_review');
+    let primaryAction: 'in_review' | 'approved' | undefined;
+    let secondaryAction: 'draft' | 'obsolete' | undefined;
     if (!product.archived) {
-        if (sheet.status === 'draft') availableActions.push('in_review');
-        if (sheet.status === 'in_review' && costs)
-            availableActions.push('draft', 'approved');
-        if (sheet.status === 'approved' && costs)
-            availableActions.push('obsolete');
+        if (sheet.status === 'draft') {
+            primaryAction = 'in_review';
+        }
+        if (sheet.status === 'in_review' && costs) {
+            primaryAction = 'approved';
+            secondaryAction = 'draft';
+        }
+        if (sheet.status === 'approved' && costs) {
+            secondaryAction = 'obsolete';
+        }
     }
+    const PrimaryIcon = primaryAction && actions[primaryAction].icon;
+    const SecondaryIcon = secondaryAction && actions[secondaryAction].icon;
+    const { icon: StatusIcon, className: statusClassName } =
+        statusStyles[sheet.status];
+    const hasImages = product.images.length > 0;
 
     return (
         <>
             <Head title={`Ficha técnica de ${product.name}`} />
-            <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8 sm:px-6">
-                <header className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                        <p className="text-sm text-muted-foreground">
-                            {product.code}
-                            {product.model && ` · Mod. ${product.model}`}
-                        </p>
-                        <h1 className="text-3xl font-semibold break-words">
-                            {product.name}
-                        </h1>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <span>Revisão {sheet.revision}</span>
-                            <Badge variant="secondary">
-                                {statusLabels[sheet.status]}
-                            </Badge>
-                        </div>
-                    </div>
-                    <Button asChild variant="outline" className="h-11">
+            <div className="mx-auto grid w-full max-w-6xl min-w-0 gap-4 px-4 pt-4 pb-8 sm:gap-5 sm:px-6 sm:pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Button asChild variant="ghost" className="h-11">
                         <Link
                             href={
                                 product.archived
                                     ? index()
                                     : productRoute(product.id)
                             }
+                            aria-label={
+                                product.archived
+                                    ? undefined
+                                    : 'Voltar às revisões'
+                            }
                         >
-                            Voltar às revisões
+                            <ArrowLeftIcon weight="bold" />
+                            {product.archived ? 'Fichas técnicas' : 'Revisões'}
                         </Link>
                     </Button>
-                </header>
-                <div className="flex flex-wrap gap-2">
-                    <PrintSheet
-                        product={product}
-                        sheet={sheet}
-                        materials={materials}
-                    />
-                    {costs && (
+                    <div className="flex items-center gap-2">
                         <PrintSheet
                             product={product}
                             sheet={sheet}
                             materials={materials}
-                            costs={{
-                                items: costs.items,
-                                summary: costs.summary,
-                                sales: [],
-                            }}
+                            costs={
+                                costs && {
+                                    items: costs.items,
+                                    summary: costs.summary,
+                                    sales: [],
+                                }
+                            }
+                            showOptions
                         />
-                    )}
-                    <PrintSheet
-                        product={product}
-                        sheet={sheet}
-                        materials={[]}
-                        blank
-                    />
+                        {secondaryAction && SecondaryIcon && (
+                            <DropdownMenu modal={false}>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        ref={revisionMenuTrigger}
+                                        type="button"
+                                        variant="outline"
+                                        size="icon"
+                                        className="size-11"
+                                        aria-label="Ações da revisão"
+                                    >
+                                        <DotsThreeIcon weight="bold" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="end"
+                                    onCloseAutoFocus={(event) => {
+                                        if (
+                                            editor &&
+                                            trigger.current ===
+                                                revisionMenuTrigger.current
+                                        ) {
+                                            event.preventDefault();
+                                        }
+                                    }}
+                                >
+                                    <DropdownMenuItem
+                                        className="min-h-11"
+                                        onSelect={() => {
+                                            if (revisionMenuTrigger.current) {
+                                                open(
+                                                    secondaryAction,
+                                                    revisionMenuTrigger.current,
+                                                );
+                                            }
+                                        }}
+                                    >
+                                        <SecondaryIcon />
+                                        {actions[secondaryAction].label}
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
+                    </div>
                 </div>
-                {sheet.review_note && (
-                    <Card className="gap-2 p-4">
-                        <h2 className="font-semibold">Última devolução</h2>
-                        <p className="text-sm break-words whitespace-pre-wrap">
-                            {sheet.review_note}
-                        </p>
-                    </Card>
-                )}
-                <Card className="grid gap-4 p-4 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-xl font-semibold">
-                            Dados técnicos
-                        </h2>
-                        {materialOptions && (
+
+                <header className="ds-surface grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 p-4 sm:gap-x-6 sm:p-6">
+                    {hasImages && (
+                        <div className="col-start-1 row-start-1 aspect-square w-28 overflow-hidden rounded-xl bg-muted sm:w-36 md:row-span-2 lg:w-44 [&_img]:object-contain">
+                            <ImageCarousel
+                                images={product.images.map(
+                                    (image) => image.url,
+                                )}
+                                alt={product.name}
+                                loading="eager"
+                                compact
+                            />
+                        </div>
+                    )}
+                    <div
+                        className={cn(
+                            'grid min-w-0 gap-2',
+                            hasImages ? 'col-start-2' : 'col-span-full',
+                        )}
+                    >
+                        <h1
+                            ref={heading}
+                            tabIndex={-1}
+                            className="text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl"
+                        >
+                            {product.name}
+                        </h1>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <span className="text-sm font-medium">
+                                Revisão {sheet.revision}
+                            </span>
+                            <Badge
+                                variant="secondary"
+                                className={statusClassName}
+                            >
+                                <StatusIcon />
+                                {statusLabels[sheet.status]}
+                            </Badge>
+                        </div>
+                    </div>
+                    <div
+                        className={cn(
+                            'col-span-full flex min-w-0 flex-col gap-4 border-t pt-4 md:flex-row md:flex-wrap md:items-end md:justify-between',
+                            hasImages && 'md:col-span-1 md:col-start-2',
+                        )}
+                    >
+                        <dl className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-x-4 gap-y-2 md:flex md:flex-wrap md:gap-x-7">
+                            <div className="min-w-0">
+                                <dt className="text-xs text-muted-foreground">
+                                    Código
+                                </dt>
+                                <dd className="text-sm font-medium wrap-anywhere tabular-nums">
+                                    {product.code}
+                                </dd>
+                            </div>
+                            {product.model && (
+                                <div className="min-w-0">
+                                    <dt className="text-xs text-muted-foreground">
+                                        Modelo
+                                    </dt>
+                                    <dd className="text-sm font-medium wrap-anywhere">
+                                        {product.model}
+                                    </dd>
+                                </div>
+                            )}
+                            <div className="min-w-0">
+                                <dt className="text-xs text-muted-foreground">
+                                    Lavagem
+                                </dt>
+                                <dd className="text-sm font-medium wrap-anywhere">
+                                    {product.wash_type ?? 'Não informada'}
+                                </dd>
+                            </div>
+                        </dl>
+                        {primaryAction && PrimaryIcon && (
                             <Button
-                                variant="outline"
                                 className="h-11"
                                 onClick={(event) =>
-                                    open('technical', event.currentTarget)
+                                    open(primaryAction, event.currentTarget)
                                 }
                             >
-                                Editar dados técnicos
+                                <PrimaryIcon />
+                                {actions[primaryAction].label}
                             </Button>
                         )}
                     </div>
-                    <div
-                        className={
-                            product.images.length > 0
-                                ? 'grid gap-4 sm:grid-cols-[12rem_1fr]'
-                                : 'grid gap-4'
-                        }
+                </header>
+
+                {sheet.review_note && (
+                    <section
+                        aria-labelledby="sheet-review-note"
+                        className="flex items-start gap-3 rounded-xl border bg-accent/45 p-4 sm:px-5"
                     >
-                        {product.images.length > 0 && (
-                            <div className="aspect-square overflow-hidden rounded-lg bg-muted">
-                                <ImageCarousel
-                                    images={product.images.map(
-                                        (image) => image.url,
-                                    )}
-                                    alt={product.name}
-                                />
-                            </div>
-                        )}
-                        <div className="min-w-0 space-y-3">
-                            <p className="text-sm">
-                                <strong>Lavagem</strong> ·{' '}
-                                {product.wash_type ?? 'Não informada'}
-                            </p>
-                            <h3 className="font-semibold">Instruções</h3>
-                            <p className="text-sm break-words whitespace-pre-wrap">
-                                {sheet.instructions ||
-                                    'Nenhuma instrução registrada.'}
+                        <ArrowUUpLeftIcon className="mt-0.5 size-5 shrink-0 text-highlight" />
+                        <div className="min-w-0">
+                            <h2
+                                id="sheet-review-note"
+                                className="text-sm font-semibold"
+                            >
+                                Última devolução
+                            </h2>
+                            <p className="mt-1 text-sm/6 wrap-anywhere whitespace-pre-wrap">
+                                {sheet.review_note}
                             </p>
                         </div>
-                    </div>
-                    <h3 className="font-semibold">Insumos por peça</h3>
-                    {materials.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            Ainda não há insumos nesta revisão.
-                        </p>
-                    ) : (
-                        <ul className="divide-y">
-                            {materials.map((item) => (
-                                <li
-                                    className="grid gap-1 py-2 text-sm sm:grid-cols-[1fr_auto]"
-                                    key={item.id}
-                                >
-                                    <span className="min-w-0 break-words">
-                                        {item.material_name}{' '}
-                                        <span className="text-muted-foreground">
-                                            · {materialRoleLabels[item.role]}
-                                        </span>
-                                    </span>
-                                    <span>
-                                        {quantity.format(Number(item.quantity))}{' '}
-                                        · {item.unit}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
+                    </section>
+                )}
+
+                <div
+                    className={cn(
+                        'grid min-w-0 items-start gap-4 sm:gap-5',
+                        costs && 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
                     )}
-                </Card>
-                {costs && (
-                    <Card className="grid gap-3 p-4 sm:p-6">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-xl font-semibold">Custos</h2>
-                            {!product.archived &&
-                                (sheet.status === 'draft' ||
-                                    sheet.status === 'in_review') && (
+                >
+                    <section
+                        aria-labelledby="sheet-technical"
+                        className="min-w-0"
+                    >
+                        <Card className="gap-4 p-4 sm:p-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <h2
+                                    id="sheet-technical"
+                                    className="flex items-center gap-2 text-lg font-semibold"
+                                >
+                                    <ClipboardTextIcon className="size-5 text-highlight" />
+                                    Dados técnicos
+                                </h2>
+                                {materialOptions && (
                                     <Button
                                         variant="outline"
-                                        className="h-11"
+                                        className="h-11 w-full sm:w-auto"
                                         onClick={(event) =>
-                                            open('costs', event.currentTarget)
+                                            open(
+                                                'technical',
+                                                event.currentTarget,
+                                            )
                                         }
                                     >
-                                        Editar custos
+                                        <PencilSimpleIcon />
+                                        Editar dados técnicos
                                     </Button>
                                 )}
-                        </div>
-                        <p className="text-sm">
-                            Custo comum:{' '}
-                            {costs.summary.baseTotal === null
-                                ? 'Faltam preços vigentes'
-                                : formatMoney(costs.summary.baseTotal, locale)}
-                        </p>
-                        {costs.items.map((item) => (
-                            <p
-                                className="text-sm break-words"
-                                key={item.cost_item_id}
-                            >
-                                {item.cost_name} ·{' '}
-                                {formatMoney(item.amount, locale)}
-                                {item.surcharge_value !== null &&
-                                    ` + ${item.surcharge_type === 'fixed' ? formatMoney(item.surcharge_value, locale) : percentage.format(Number(item.surcharge_value) / 100)}`}
-                            </p>
-                        ))}
-                        <ul className="grid gap-2">
-                            {costs.summary.lines.map((line) => (
-                                <li
-                                    className="rounded-lg border p-3 text-sm"
-                                    key={line.id}
+                            </div>
+
+                            <div className="rounded-xl bg-muted/55 px-4 py-3.5">
+                                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                                    <NotePencilIcon className="size-4 text-muted-foreground" />
+                                    Instruções
+                                </h3>
+                                <p
+                                    className={cn(
+                                        'mt-1.5 max-w-[68ch] text-sm/6 wrap-anywhere whitespace-pre-wrap',
+                                        !sheet.instructions &&
+                                            'text-muted-foreground',
+                                    )}
                                 >
-                                    <strong className="block break-words">
-                                        {
-                                            materials.find(
-                                                (item) => item.id === line.id,
-                                            )?.material_name
-                                        }
-                                    </strong>
-                                    <span>
-                                        {line.material_cost === null
-                                            ? 'Sem preço vigente'
-                                            : `Custo do insumo: ${formatMoney(line.material_cost, locale)}`}
-                                    </span>
-                                    {line.total !== null && (
-                                        <span className="block">
-                                            Custo total:{' '}
-                                            {formatMoney(line.total, locale)}
-                                        </span>
-                                    )}
-                                    {line.sale_price !== null && (
-                                        <span className="block">
-                                            Venda:{' '}
-                                            {formatMoney(
-                                                line.sale_price,
-                                                locale,
-                                            )}
-                                        </span>
-                                    )}
-                                    {line.profit !== null && (
-                                        <span className="block">
-                                            Lucro:{' '}
-                                            {formatMoney(line.profit, locale)}
-                                        </span>
-                                    )}
-                                    {line.margin !== null && (
-                                        <span className="block">
-                                            Margem:{' '}
-                                            {percentage.format(
-                                                Number(line.margin) / 100,
-                                            )}
-                                        </span>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    </Card>
-                )}
-                <div className="flex flex-wrap gap-2">
-                    {availableActions.map((action) => (
-                        <Button
-                            key={action}
-                            variant={
-                                action === 'obsolete' || action === 'draft'
-                                    ? 'outline'
-                                    : 'default'
-                            }
-                            className="h-11"
-                            onClick={(event) =>
-                                open(action, event.currentTarget)
-                            }
-                        >
-                            {actions[action].label}
-                        </Button>
-                    ))}
+                                    {sheet.instructions ||
+                                        'Nenhuma instrução registrada.'}
+                                </p>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-semibold">
+                                    Insumos por peça
+                                </h3>
+                                {materials.length === 0 ? (
+                                    <p className="mt-1.5 text-sm/6 text-muted-foreground">
+                                        Ainda não há insumos nesta revisão.
+                                    </p>
+                                ) : (
+                                    <ul className="mt-2 divide-y border-t">
+                                        {materials.map((item) => (
+                                            <li
+                                                className="flex items-start justify-between gap-3 py-3 text-sm last:pb-0"
+                                                key={item.id}
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="font-medium wrap-anywhere">
+                                                        {item.material_name}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                                        {
+                                                            materialRoleLabels[
+                                                                item.role
+                                                            ]
+                                                        }
+                                                    </p>
+                                                </div>
+                                                <div className="max-w-[45%] text-right">
+                                                    <p className="font-semibold wrap-anywhere tabular-nums">
+                                                        {quantity.format(
+                                                            Number(
+                                                                item.quantity,
+                                                            ),
+                                                        )}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs wrap-anywhere text-muted-foreground">
+                                                        {item.unit}
+                                                    </p>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
+                        </Card>
+                    </section>
+                    {costs && (
+                        <CostOverview
+                            costs={costs}
+                            materials={materials}
+                            editable={canEditCosts}
+                            onEdit={(button) => open('costs', button)}
+                        />
+                    )}
                 </div>
             </div>
             {editor === 'technical' && materialOptions && (
