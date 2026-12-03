@@ -99,6 +99,7 @@ export default defineConfig(({ mode }) => {
             ignorePatterns: [
                 '.agents/**',
                 '.ai/**',
+                '.archify/**',
                 '.codex/**',
                 '.github/**',
                 'AGENTS.md',
