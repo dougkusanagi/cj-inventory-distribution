@@ -584,5 +584,22 @@
                 "text": "Na cópia local, o ícone fica cinza e tracejado e o título começa com “○”."
             }
         ]
+    },
+    {
+        "id": "2026-12-02-revisao-da-ficha-tecnica",
+        "title": "Revisão da ficha técnica",
+        "merged_at": "2026-12-02T18:43:53-03:00",
+        "pr_number": 0,
+        "details_file": "2026-12-02-revisao-da-ficha-tecnica.md",
+        "changes": [
+            {
+                "category": "improved",
+                "text": "A ficha técnica destaca a situação e a próxima ação da revisão, reúne as impressões em um menu e facilita a leitura de instruções, insumos e custos."
+            },
+            {
+                "category": "improved",
+                "text": "A documentação inclui uma visão visual do andamento do plano de implementação."
+            }
+        ]
     }
 ]
