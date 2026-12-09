@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Products\StoreProductImage;
 use App\Enums\ProductLine;
 use App\Enums\StockOfferType;
 use App\Models\Category;
@@ -216,14 +217,12 @@ class CatalogDemoSeeder extends Seeder
             ]);
 
             foreach ($imageNames as $imageName) {
-                if ($product->getMedia(Product::MEDIA_COLLECTION)->contains('file_name', $imageName)) {
+                if ($product->getMedia(Product::MEDIA_COLLECTION)->contains('file_name', pathinfo($imageName, PATHINFO_FILENAME).'.webp')) {
                     continue;
                 }
 
-                $product
-                    ->addMedia(public_path('images/products/'.$imageName))
-                    ->preservingOriginal()
-                    ->toMediaCollection(Product::MEDIA_COLLECTION);
+                app(StoreProductImage::class)->storeFromPath($product, public_path('images/products/'.$imageName));
+                $product->load('media');
             }
 
             $product->update(['stock_offer_type' => $definition['type']]);

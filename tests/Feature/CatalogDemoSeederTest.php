@@ -9,6 +9,7 @@ use Database\Seeders\CatalogDemoSeeder;
 use Database\Seeders\FullSizeCatalogDemoSeeder;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 test('seeds a repeatable catalog demo with classified products and physical sacks', function () {
     Storage::fake('public');
@@ -33,7 +34,7 @@ test('seeds a repeatable catalog demo with classified products and physical sack
         ->and($product->stockVolumes->first()->items->pluck('size')->all())->toBe(['34', '36', '38', '40', '42', '44', '46'])
         ->and($product->stockVolumes->first()->items->pluck('quantity')->all())->toBe([4, 4, 4, 4, 4, null, null])
         ->and($product->getMedia(Product::MEDIA_COLLECTION))->toHaveCount(2)
-        ->and($product->getFirstMedia(Product::MEDIA_COLLECTION)?->file_name)->toBe('calca-wide-leg.png');
+        ->and($product->getFirstMedia(Product::MEDIA_COLLECTION)?->file_name)->toBe('calca-wide-leg.webp');
 
     $newGrade = Product::query()
         ->where('code', 'DEMO-CJ-0008')
@@ -54,14 +55,29 @@ test('seeds a repeatable catalog demo with classified products and physical sack
     expect($skirt->getMedia(Product::MEDIA_COLLECTION))
         ->toHaveCount(1)
         ->and($skirt->getFirstMedia(Product::MEDIA_COLLECTION)?->file_name)
-        ->toBe('saia-midi.png');
+        ->toBe('saia-midi.webp');
 
     $shortMom = Product::query()->where('code', 'DEMO-CJ-0003')->firstOrFail();
 
     expect($shortMom->getMedia(Product::MEDIA_COLLECTION))
         ->toHaveCount(1)
         ->and($shortMom->getFirstMedia(Product::MEDIA_COLLECTION)?->file_name)
-        ->toBe('short-mom.png');
+        ->toBe('short-mom.webp');
+
+    $seededMedia = Media::query()->where('collection_name', Product::MEDIA_COLLECTION)->get();
+
+    expect($seededMedia)->not->toBeEmpty();
+    $seededMedia->each(function (Media $media): void {
+        $contents = Storage::disk('public')->get($media->getPathRelativeToRoot());
+        [$width, $height] = getimagesizefromstring($contents);
+
+        expect($media->mime_type)->toBe('image/webp')
+            ->and($width)->toBeLessThanOrEqual(Product::MAX_IMAGE_WIDTH)
+            ->and($height)->toBeLessThanOrEqual(Product::MAX_IMAGE_HEIGHT)
+            ->and($media->getCustomProperty('sha256'))->toBe(hash('sha256', $contents))
+            ->and($media->getCustomProperty('size'))->toBe(strlen($contents))
+            ->and(strlen($contents))->toBeLessThan(filesize(public_path('images/products/calca-reta.png')));
+    });
 
     $photoFallback = Product::query()
         ->with('stockVolumes.items')

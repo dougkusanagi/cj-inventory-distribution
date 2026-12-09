@@ -20,12 +20,27 @@ class StoreProductImage
     }
 
     /**
+     * Attach a local image file, such as a seeder asset, with the upload normalization.
+     *
+     * The file keeps its base name with the `.webp` extension.
+     */
+    public function storeFromPath(Product $product, string $path): Media
+    {
+        return $this->handle(
+            $product,
+            $this->normalize(Image::fromPath($path)),
+            $product->getMedia(Product::MEDIA_COLLECTION)->count(),
+            pathinfo($path, PATHINFO_FILENAME).'.webp',
+        );
+    }
+
+    /**
      * Attach normalized contents and record the original's hash, size and dimensions.
      */
-    public function handle(Product $product, string $contents, int $order): Media
+    public function handle(Product $product, string $contents, int $order, ?string $fileName = null): Media
     {
         return $product->addMediaFromString($contents)
-            ->usingFileName(Str::uuid().'.webp')
+            ->usingFileName($fileName ?? Str::uuid().'.webp')
             ->withCustomProperties($this->metadata($contents))
             ->setOrder($order)
             ->toMediaCollection(Product::MEDIA_COLLECTION);

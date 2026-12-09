@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Products\StoreProductImage;
 use App\Enums\ProductLine;
 use App\Enums\StockOfferType;
 use App\Models\Category;
@@ -123,10 +124,7 @@ class EdgeCaseCatalogDemoSeeder extends Seeder
             );
 
             if ($definition['image'] !== null && $product->getMedia(Product::MEDIA_COLLECTION)->isEmpty()) {
-                $product
-                    ->addMedia(public_path('images/products/'.$definition['image']))
-                    ->preservingOriginal()
-                    ->toMediaCollection(Product::MEDIA_COLLECTION);
+                app(StoreProductImage::class)->storeFromPath($product, public_path('images/products/'.$definition['image']));
             }
 
             if ($definition['type'] === null) {

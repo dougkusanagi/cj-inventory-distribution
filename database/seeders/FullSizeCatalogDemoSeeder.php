@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Products\StoreProductImage;
 use App\Enums\ProductLine;
 use App\Enums\StockOfferType;
 use App\Models\Category;
@@ -55,10 +56,7 @@ class FullSizeCatalogDemoSeeder extends Seeder
         });
 
         if ($product->getMedia(Product::MEDIA_COLLECTION)->isEmpty()) {
-            $product
-                ->addMedia(public_path('images/products/calca-reta.png'))
-                ->preservingOriginal()
-                ->toMediaCollection(Product::MEDIA_COLLECTION);
+            app(StoreProductImage::class)->storeFromPath($product, public_path('images/products/calca-reta.png'));
         }
     }
 }
