@@ -626,5 +626,26 @@
                 "text": "As fotos de demonstração passam pela mesma conversão para WebP das fotos enviadas pelo cadastro."
             }
         ]
+    },
+    {
+        "id": "2026-12-09-conversao-de-fotos-antigas",
+        "title": "Fotos antigas em WebP e testes mais estáveis",
+        "merged_at": "2026-12-09T15:00:00-03:00",
+        "pr_number": 0,
+        "details_file": "2026-12-09-conversao-de-fotos-antigas.md",
+        "changes": [
+            {
+                "category": "improved",
+                "text": "Fotos antigas em PNG ou maiores que o limite do cadastro podem ser convertidas para WebP por um comando de manutenção. Cada foto fica na mesma posição, e o arquivo anterior fica guardado por 30 dias."
+            },
+            {
+                "category": "fixed",
+                "text": "Os testes automáticos de cada cópia do projeto usam um banco próprio. Antes, execuções simultâneas apagavam os dados umas das outras e geravam falhas falsas."
+            },
+            {
+                "category": "improved",
+                "text": "O envio de código ao GitHub passa a ser bloqueado quando as verificações locais falham."
+            }
+        ]
     }
 ]
