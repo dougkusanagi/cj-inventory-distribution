@@ -50,6 +50,12 @@ return [
         'media-archive' => [
             'driver' => 'local',
             'root' => storage_path('app/media-archive'),
+            // The web server and the deploy user (commands, scheduler) share the group.
+            'permissions' => [
+                'file' => ['public' => 0660, 'private' => 0660],
+                'dir' => ['public' => 0770, 'private' => 0770],
+            ],
+            'visibility' => 'private',
             'throw' => false,
             'report' => false,
         ],

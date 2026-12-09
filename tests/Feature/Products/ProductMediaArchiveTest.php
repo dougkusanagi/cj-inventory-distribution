@@ -9,6 +9,7 @@ use App\Support\Media\ThumbnailGuard;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -213,4 +214,43 @@ test('the hash command fills old photos, discards enlarged thumbnails and report
     $this->artisan('media:record-hashes')
         ->expectsOutputToContain('1 foto(s) sem arquivo original')
         ->assertFailed();
+});
+
+test('the hash command keeps going when a thumbnail cannot be archived', function () {
+    $product = Product::factory()->create();
+    $small = $product->addMedia(UploadedFile::fake()->image('pequena.jpg', 180, 225))
+        ->toMediaCollection(Product::MEDIA_COLLECTION);
+    $small->markAsConversionGenerated('thumb');
+    Storage::disk('public')->put(
+        $small->getPathRelativeToRoot('thumb'),
+        UploadedFile::fake()->image('ampliada.jpg', 480, 600)->getContent(),
+    );
+    $legacy = $product->addMedia(UploadedFile::fake()->image('antiga.jpg', 960, 1200))
+        ->toMediaCollection(Product::MEDIA_COLLECTION);
+    $this->mock(MediaArchive::class)
+        ->shouldReceive('archive')
+        ->andThrow(new RuntimeException('Sem permissão.'));
+
+    $this->artisan('media:record-hashes')
+        ->expectsOutputToContain('1 miniatura(s) não puderam ser descartadas: #'.$small->id.' Sem permissão.')
+        ->assertFailed();
+
+    expect($legacy->fresh()->getCustomProperty('sha256'))->not->toBeNull()
+        ->and($small->fresh()->getCustomProperty('sha256'))->not->toBeNull()
+        ->and($small->fresh()->hasGeneratedConversion('thumb'))->toBeTrue();
+    Storage::disk('public')->assertExists($small->getPathRelativeToRoot('thumb'));
+});
+
+test('the archive disk lets the web server and the deploy user share files', function () {
+    $root = storage_path('framework/testing/media-archive-permissions');
+    $disk = Storage::build([...config('filesystems.disks.'.MediaArchive::DISK), 'root' => $root]);
+
+    try {
+        $disk->put('2026-12-09/1-a/public/1/foto.webp', 'conteúdo');
+
+        expect(fileperms($root.'/2026-12-09/1-a') & 0777)->toBe(0770)
+            ->and(fileperms($root.'/2026-12-09/1-a/public/1/foto.webp') & 0777)->toBe(0660);
+    } finally {
+        File::deleteDirectory($root);
+    }
 });
