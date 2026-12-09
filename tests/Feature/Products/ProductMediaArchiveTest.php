@@ -33,6 +33,16 @@ function uploadProductPhoto(Product $product, int $width = 960, int $height = 12
     return $product->fresh()->getMedia(Product::MEDIA_COLLECTION)->last();
 }
 
+test('uploads record the SHA-256, size and dimensions of the stored original', function () {
+    $media = uploadProductPhoto(Product::factory()->create());
+    $contents = Storage::disk('public')->get($media->getPathRelativeToRoot());
+
+    expect($media->getCustomProperty('sha256'))->toBe(hash('sha256', $contents))
+        ->and($media->getCustomProperty('size'))->toBe(strlen($contents))
+        ->and($media->getCustomProperty('width'))->toBe(960)
+        ->and($media->getCustomProperty('height'))->toBe(1200);
+});
+
 test('removing a photo moves the original and thumbnail to the private archive', function () {
     $product = Product::factory()->create();
     $media = uploadProductPhoto($product);
@@ -52,6 +62,7 @@ test('removing a photo moves the original and thumbnail to the private archive',
     expect($manifests)->toHaveCount(1)
         ->and($manifests[0]['reason'])->toBe('removed-from-product')
         ->and($manifests[0]['media']['id'])->toBe($media->id)
+        ->and($manifests[0]['media']['sha256'])->toBe(hash('sha256', $originalContents))
         ->and(collect($manifests[0]['files'])->pluck('original')->all())->toBe([$originalPath, $thumbPath]);
 
     $archivedOriginal = $manifests[0]['files'][0]['archived'];
@@ -130,4 +141,30 @@ test('the archive keeps files for 30 days and the prune runs daily', function ()
         ->filter(fn ($event): bool => str_contains($event->command, 'media:prune-archive'));
     expect($events)->toHaveCount(1)
         ->and($events->first()->expression)->toBe('30 3 * * *');
+});
+
+test('the hash command fills old photos and reports missing files', function () {
+    $product = Product::factory()->create();
+    $legacy = $product->addMedia(UploadedFile::fake()->image('antiga.jpg', 960, 1200))
+        ->toMediaCollection(Product::MEDIA_COLLECTION);
+    $legacyContents = Storage::disk('public')->get($legacy->getPathRelativeToRoot());
+
+    $this->artisan('media:record-hashes', ['--dry-run' => true])->assertSuccessful();
+    expect($legacy->fresh()->getCustomProperty('sha256'))->toBeNull();
+
+    $this->artisan('media:record-hashes')
+        ->expectsOutputToContain('1 foto(s) com hash registrado')
+        ->assertSuccessful();
+
+    expect($legacy->fresh()->getCustomProperty('sha256'))->toBe(hash('sha256', $legacyContents))
+        ->and($legacy->fresh()->getCustomProperty('size'))->toBe(strlen($legacyContents));
+
+    $this->artisan('media:record-hashes')
+        ->expectsOutputToContain('0 foto(s) com hash registrado')
+        ->assertSuccessful();
+
+    Storage::disk('public')->delete($legacy->getPathRelativeToRoot());
+    $this->artisan('media:record-hashes')
+        ->expectsOutputToContain('1 foto(s) sem arquivo original')
+        ->assertFailed();
 });

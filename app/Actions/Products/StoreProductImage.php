@@ -4,6 +4,7 @@ namespace App\Actions\Products;
 
 use App\Models\Product;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Image\Image as ImageFile;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -15,19 +16,45 @@ class StoreProductImage
      */
     public function prepare(UploadedFile $image): string
     {
-        return Image::fromUpload($image)
+        return $this->normalize(Image::fromUpload($image));
+    }
+
+    /**
+     * Attach normalized contents and record the original's hash, size and dimensions.
+     */
+    public function handle(Product $product, string $contents, int $order): Media
+    {
+        return $product->addMediaFromString($contents)
+            ->usingFileName(Str::uuid().'.webp')
+            ->withCustomProperties($this->metadata($contents))
+            ->setOrder($order)
+            ->toMediaCollection(Product::MEDIA_COLLECTION);
+    }
+
+    /**
+     * Describe the stored original so backups can deduplicate and verify it.
+     *
+     * @return array{sha256: string, size: int, width: int|null, height: int|null}
+     */
+    public function metadata(string $contents): array
+    {
+        $dimensions = getimagesizefromstring($contents);
+
+        return [
+            'sha256' => hash('sha256', $contents),
+            'size' => strlen($contents),
+            'width' => $dimensions === false ? null : $dimensions[0],
+            'height' => $dimensions === false ? null : $dimensions[1],
+        ];
+    }
+
+    private function normalize(ImageFile $image): string
+    {
+        return $image
             ->orient()
             ->scale(Product::MAX_IMAGE_WIDTH, Product::MAX_IMAGE_HEIGHT)
             ->toWebp()
             ->quality(Product::IMAGE_WEBP_QUALITY)
             ->toBytes();
-    }
-
-    public function handle(Product $product, string $contents, int $order): Media
-    {
-        return $product->addMediaFromString($contents)
-            ->usingFileName(Str::uuid().'.webp')
-            ->setOrder($order)
-            ->toMediaCollection(Product::MEDIA_COLLECTION);
     }
 }
