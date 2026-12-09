@@ -80,6 +80,13 @@ if [[ "$mode" == full && "$status" == 0 ]]; then
     fi
 fi
 
+# Guarda os logs da falha: o resumo acima mostra só o fim de cada um.
+if [[ "$status" != 0 ]]; then
+    failure_directory="$(git rev-parse --absolute-git-dir)/validate-last-failure"
+    rm -rf "$failure_directory" && cp -r "$log_directory" "$failure_directory"
+    printf 'Logs completos em %s.\n' "$failure_directory"
+fi
+
 printf 'Validação local (%s): %s segundos.\n' "$mode" "$(($(date +%s) - started_at))"
 
 # Registra a árvore validada para o pre-push não repetir a mesma validação.
