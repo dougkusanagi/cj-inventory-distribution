@@ -32,6 +32,7 @@ it('selects, counts, and confirms a stock balance, applying its adjustment', fun
         ->assertSee('Nova contagem')
         ->assertSee('Calça para conferir')
         ->click('button[aria-label="Selecionar SC-'.str_pad((string) $volume->id, 6, '0', STR_PAD_LEFT).'"]')
+        ->assertScript(elementVisible('[data-testid="inventory-selection"]'))
         ->assertVisible('[data-testid="inventory-selection"]')
         ->assertSee('1 saco selecionado')
         ->type('#inventory-reason', 'Conferência guiada')

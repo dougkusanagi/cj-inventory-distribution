@@ -72,6 +72,21 @@ function animationsFinished(): string
         .'.map((animation) => animation.finished.catch(() => null))).then(() => true)';
 }
 
+/**
+ * JavaScript que espera até 5 s um elemento ficar visível.
+ *
+ * As asserções do Pest Browser (`assertVisible`, `assertSee`) conferem só o
+ * estado do momento; use antes delas quando o elemento aparece depois de um
+ * clique.
+ */
+function elementVisible(string $selector): string
+{
+    return 'new Promise((resolve) => { const end = Date.now() + 5000; const check = () => {'
+        .' const element = document.querySelector('.json_encode($selector).');'
+        .' if (element && element.checkVisibility()) { resolve(true); }'
+        .' else if (Date.now() > end) { resolve(false); } else { requestAnimationFrame(check); } }; check(); })';
+}
+
 function something()
 {
     // ..
