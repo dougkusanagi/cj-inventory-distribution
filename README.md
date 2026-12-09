@@ -271,6 +271,13 @@ que precise preservar. Os testes de navegador criam o link `public/storage`
 quando ele falta. Execute `composer ci:verify` para a conferência completa
 local.
 
+O hook `.githooks/pre-push` (ativado por `composer setup` ou por
+`git config core.hooksPath .githooks`) roda `scripts/validate.sh` e bloqueia o
+push quando uma validação falha ou quando há alterações sem commit. Pushes para
+`master` e `dev` rodam a validação completa, com build e testes de navegador;
+os demais rodam formato, análise estática e testes PHP. `PHP` troca o binário
+do PHP e `E2E_COMMAND` troca o comando dos testes de navegador.
+
 ## Fotos e manutenção agendada
 
 Fotos removidas ou substituídas vão para `storage/app/media-archive`, fora da
