@@ -9,11 +9,10 @@ use App\Enums\StockMovementType;
 use App\Enums\StockOfferType;
 use App\Models\Product;
 use App\Models\StockOfferVolume;
+use App\Support\Media\MediaArchive;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -26,6 +25,7 @@ class UpdateProduct
         private readonly SyncProductStock $syncProductStock,
         private readonly StockMovementRecorder $stockMovementRecorder,
         private readonly SyncProductVariants $syncProductVariants,
+        private readonly MediaArchive $mediaArchive,
     ) {}
 
     /**
@@ -126,7 +126,7 @@ class UpdateProduct
     private function persist(Product $product, array $data, ?callable $updateAttributes = null): Product
     {
         $addedMedia = [];
-        $mediaBackups = [];
+        $archivedMedia = [];
         $images = [];
         foreach ($data['images'] ?? [] as $index => $image) {
             if ($image instanceof UploadedFile) {
@@ -135,7 +135,7 @@ class UpdateProduct
         }
 
         try {
-            $persist = function () use ($product, $data, $images, $updateAttributes, &$addedMedia, &$mediaBackups): Product {
+            $persist = function () use ($product, $data, $images, $updateAttributes, &$addedMedia, &$archivedMedia): Product {
                 $lockedProduct = Product::query()
                     ->whereKey($product->getKey())
                     ->lockForUpdate()
@@ -157,10 +157,7 @@ class UpdateProduct
                     ->get();
                 $removedMedia = $mediaToRemove->all();
                 foreach ($removedMedia as $media) {
-                    $mediaBackups = [
-                        ...$mediaBackups,
-                        ...$this->backupMediaFiles($media),
-                    ];
+                    $archivedMedia[] = $this->mediaArchive->archive($media, 'removed-from-product');
                 }
                 $remainingMediaCount = $lockedProduct->media()
                     ->where('collection_name', Product::MEDIA_COLLECTION)
@@ -203,17 +200,11 @@ class UpdateProduct
                 }
             }
 
-            $this->restoreMediaFiles($mediaBackups);
+            foreach (array_reverse($archivedMedia) as $archived) {
+                $this->mediaArchive->restore($archived);
+            }
 
             throw $exception;
-        }
-
-        foreach ($mediaBackups as $backup) {
-            try {
-                Storage::disk($backup['disk'])->delete($backup['backup']);
-            } catch (Throwable $cleanupException) {
-                report($cleanupException);
-            }
         }
 
         return $updatedProduct->fresh()->load([
@@ -333,77 +324,5 @@ class UpdateProduct
         }
 
         Media::setNewOrder($orderedMediaIds);
-    }
-
-    /**
-     * Move all files belonging to a media item to a temporary backup.
-     *
-     * @return array<int, array{disk: string, original: string, backup: string}>
-     */
-    private function backupMediaFiles(Media $media): array
-    {
-        $files = [
-            [
-                'disk' => $media->disk,
-                'path' => $media->getPathRelativeToRoot(),
-            ],
-        ];
-
-        foreach ($media->getGeneratedConversions()->filter()->keys() as $conversion) {
-            $files[] = [
-                'disk' => $media->conversions_disk ?: $media->disk,
-                'path' => $media->getPathRelativeToRoot($conversion),
-            ];
-        }
-
-        $backups = [];
-
-        try {
-            foreach ($files as $file) {
-                $disk = Storage::disk($file['disk']);
-
-                if (! $disk->exists($file['path'])) {
-                    continue;
-                }
-
-                $backupPath = 'product-media-cleanup/'.Str::uuid().'/'.basename($file['path']);
-
-                if (! $disk->move($file['path'], $backupPath)) {
-                    throw new RuntimeException('Não foi possível preparar a exclusão da imagem.');
-                }
-
-                $backups[] = [
-                    'disk' => $file['disk'],
-                    'original' => $file['path'],
-                    'backup' => $backupPath,
-                ];
-            }
-        } catch (Throwable $exception) {
-            $this->restoreMediaFiles($backups);
-
-            throw $exception;
-        }
-
-        return $backups;
-    }
-
-    /**
-     * Restore files that were moved before a failed media deletion.
-     *
-     * @param  array<int, array{disk: string, original: string, backup: string}>  $backups
-     */
-    private function restoreMediaFiles(array $backups): void
-    {
-        foreach (array_reverse($backups) as $backup) {
-            try {
-                $disk = Storage::disk($backup['disk']);
-
-                if ($disk->exists($backup['backup'])) {
-                    $disk->move($backup['backup'], $backup['original']);
-                }
-            } catch (Throwable $restoreException) {
-                report($restoreException);
-            }
-        }
     }
 }
