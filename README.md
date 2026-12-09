@@ -290,6 +290,10 @@ precisa rodar a cada minuto (`php artisan schedule:run`) para executar
   original. Termina com erro se faltar algum arquivo original.
 - `php artisan media:prune-archive [--days=30]`: apaga do arquivo morto os dias
   que passaram do prazo.
+- `php artisan media:normalize-originals [--dry-run]`: converte para WebP, no
+  limite de 1600×2000, as fotos antigas fora desse padrão. Cada foto vira um
+  registro novo na mesma posição, e o arquivo anterior vai para o arquivo
+  morto.
 
 ## Documentação
 

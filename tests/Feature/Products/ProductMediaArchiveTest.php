@@ -254,3 +254,60 @@ test('the archive disk lets the web server and the deploy user share files', fun
         File::deleteDirectory($root);
     }
 });
+
+test('the normalize command converts old originals to WebP and archives the previous files', function () {
+    $product = Product::factory()->create();
+    $legacy = $product->addMedia(UploadedFile::fake()->image('calca-reta.png', 1800, 2250))
+        ->toMediaCollection(Product::MEDIA_COLLECTION);
+    $current = uploadProductPhoto($product);
+    $legacyOrder = $legacy->fresh()->order_column;
+    $legacyPath = $legacy->getPathRelativeToRoot();
+    $legacyThumbPath = $legacy->getPathRelativeToRoot('thumb');
+
+    $this->artisan('media:normalize-originals', ['--dry-run' => true])
+        ->expectsOutputToContain('Simulação: 1 foto(s) convertida(s)')
+        ->assertSuccessful();
+    expect($legacy->fresh())->not->toBeNull();
+
+    $this->artisan('media:normalize-originals')
+        ->expectsOutputToContain('1 foto(s) convertida(s) para WebP.')
+        ->assertSuccessful();
+
+    $replacement = $product->fresh()->getMedia(Product::MEDIA_COLLECTION)->firstWhere('file_name', 'calca-reta.webp');
+    $contents = Storage::disk('public')->get($replacement->getPathRelativeToRoot());
+    $dimensions = getimagesizefromstring($contents);
+
+    expect($legacy->fresh())->toBeNull()
+        ->and($current->fresh())->not->toBeNull()
+        ->and($replacement->mime_type)->toBe('image/webp')
+        ->and($replacement->order_column)->toBe($legacyOrder)
+        ->and($dimensions[0])->toBe(Product::MAX_IMAGE_WIDTH)
+        ->and($dimensions[1])->toBe(Product::MAX_IMAGE_HEIGHT)
+        ->and($replacement->getCustomProperty('sha256'))->toBe(hash('sha256', $contents))
+        ->and($replacement->hasGeneratedConversion('thumb'))->toBeTrue();
+    Storage::disk('public')->assertMissing($legacyPath);
+    Storage::disk('public')->assertMissing($legacyThumbPath);
+    expect(archivedManifests())->toHaveCount(1)
+        ->and(archivedManifests()[0]['media']['file_name'])->toBe('calca-reta.png');
+
+    $this->artisan('media:normalize-originals')
+        ->expectsOutputToContain('0 foto(s) convertida(s) para WebP.')
+        ->assertSuccessful();
+});
+
+test('the normalize command keeps the old photo when the archive fails', function () {
+    $product = Product::factory()->create();
+    $legacy = $product->addMedia(UploadedFile::fake()->image('saia.png', 960, 1200))
+        ->toMediaCollection(Product::MEDIA_COLLECTION);
+    $this->mock(MediaArchive::class)
+        ->shouldReceive('archive')
+        ->andThrow(new RuntimeException('Sem permissão.'));
+
+    $this->artisan('media:normalize-originals')
+        ->expectsOutputToContain('1 foto(s) não puderam ser convertidas e ficaram como estavam: #'.$legacy->id.' Sem permissão.')
+        ->assertFailed();
+
+    expect($product->fresh()->getMedia(Product::MEDIA_COLLECTION)->pluck('id')->all())->toBe([$legacy->id])
+        ->and(Storage::disk('public')->allFiles())->toHaveCount(2);
+    Storage::disk('public')->assertExists($legacy->getPathRelativeToRoot());
+});
