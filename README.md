@@ -276,7 +276,9 @@ O hook `.githooks/pre-push` (ativado por `composer setup` ou por
 push quando uma validação falha ou quando há alterações sem commit. Pushes para
 `master` e `dev` rodam a validação completa, com build e testes de navegador;
 os demais rodam formato, análise estática e testes PHP. `PHP` troca o binário
-do PHP e `E2E_COMMAND` troca o comando dos testes de navegador.
+do PHP e `E2E_COMMAND` troca o comando dos testes de navegador. Esses padrões
+e as variáveis `DB_*` podem ficar em `.validate.env` (`NOME=valor`, uma por
+linha, fora do git).
 
 ## Fotos e manutenção agendada
 

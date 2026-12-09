@@ -32,6 +32,14 @@ run_check() {
 
 # PHP usado nas validações. Exemplo: PHP=/usr/bin/php8.5 quando o `php` do
 # PATH não alcança o banco de testes. O banco segue as variáveis DB_* do ambiente.
+# Padrões da máquina (PHP, DB_*, E2E_COMMAND) podem ficar em .validate.env,
+# arquivo local fora do git. Variáveis já exportadas têm prioridade.
+if [[ -f .validate.env ]]; then
+    while IFS='=' read -r name value; do
+        [[ "$name" =~ ^[A-Z_][A-Z0-9_]*$ && -z "${!name:-}" ]] && export "$name=$value"
+    done < .validate.env
+fi
+
 php_binary="${PHP:-php}"
 
 run_check changelog python3 -m unittest discover -s scripts/changelog -p "test_*.py"
