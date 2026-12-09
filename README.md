@@ -263,10 +263,13 @@ Quando uma vendedora perde o acesso, seus pedidos permanecem no histórico.
 
 ## Desenvolvimento e testes
 
-O ambiente local usa PostgreSQL. Configure a conexão no `.env` e crie os
-bancos `inventario` e `inventario_testing`; a suíte usa o segundo e recria
-suas tabelas. Nunca aponte o banco de testes para dados que precise preservar.
-Execute `composer ci:verify` para a conferência completa local.
+O ambiente local usa PostgreSQL. Configure a conexão no `.env` e crie o banco
+`inventario`. A suíte cria e usa um banco próprio de cada checkout,
+`inventario_testing_<8 caracteres>`, e recria suas tabelas; por isso o usuário
+de testes precisa poder criar bancos. Nunca aponte o banco de testes para dados
+que precise preservar. Os testes de navegador criam o link `public/storage`
+quando ele falta. Execute `composer ci:verify` para a conferência completa
+local.
 
 ## Fotos e manutenção agendada
 

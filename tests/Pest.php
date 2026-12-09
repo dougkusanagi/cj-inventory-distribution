@@ -4,6 +4,7 @@ use App\Models\Product;
 use App\Models\ProductionBatch;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
@@ -25,6 +26,11 @@ pest()->extend(TestCase::class)
 pest()->in('Browser')->beforeEach(function (): void {
     config(['inertia.ssr.enabled' => false]);
     Vite::useHotFile(storage_path('framework/testing-hot-file'));
+
+    // Sem o link público, o navegador recebe 403 nas fotos de um checkout novo.
+    if (! file_exists(public_path('storage'))) {
+        Artisan::call('storage:link');
+    }
 });
 
 /*
