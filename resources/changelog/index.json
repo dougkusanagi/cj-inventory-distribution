@@ -601,5 +601,30 @@
                 "text": "A documentação inclui uma visão visual do andamento do plano de implementação."
             }
         ]
+    },
+    {
+        "id": "2026-12-09-arquivo-morto-de-fotos",
+        "title": "Fotos guardadas após a remoção",
+        "merged_at": "2026-12-09T10:00:00-03:00",
+        "pr_number": 0,
+        "details_file": "2026-12-09-arquivo-morto-de-fotos.md",
+        "changes": [
+            {
+                "category": "improved",
+                "text": "Fotos removidas ou substituídas ficam guardadas por 30 dias fora da pasta pública, para que uma restauração de backup ainda encontre a imagem. Depois desse prazo, a limpeza é automática."
+            },
+            {
+                "category": "improved",
+                "text": "Cada foto guarda a impressão digital (SHA-256) e o tamanho do arquivo, para o backup guardar cada imagem uma só vez."
+            },
+            {
+                "category": "fixed",
+                "text": "Fotos pequenas não ganham mais uma miniatura ampliada e mais pesada que a própria foto; nesses casos, o sistema mostra a foto original."
+            },
+            {
+                "category": "improved",
+                "text": "As fotos de demonstração passam pela mesma conversão para WebP das fotos enviadas pelo cadastro."
+            }
+        ]
     }
 ]
