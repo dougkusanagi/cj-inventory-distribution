@@ -268,6 +268,19 @@ bancos `inventario` e `inventario_testing`; a suíte usa o segundo e recria
 suas tabelas. Nunca aponte o banco de testes para dados que precise preservar.
 Execute `composer ci:verify` para a conferência completa local.
 
+## Fotos e manutenção agendada
+
+Fotos removidas ou substituídas vão para `storage/app/media-archive`, fora da
+pasta pública, e ficam guardadas por 30 dias (ADR 0047). O agendador do Laravel
+precisa rodar a cada minuto (`php artisan schedule:run`) para executar
+`media:prune-archive` às 03:30.
+
+- `php artisan media:record-hashes [--dry-run]`: registra SHA-256, tamanho e
+  dimensões das fotos antigas e descarta miniaturas ampliadas ou maiores que o
+  original. Termina com erro se faltar algum arquivo original.
+- `php artisan media:prune-archive [--days=30]`: apaga do arquivo morto os dias
+  que passaram do prazo.
+
 ## Documentação
 
 - [Arquitetura](docs/ARCHITECTURE.md)

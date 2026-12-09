@@ -487,7 +487,13 @@ No servidor:
 - validar formato e tamanho;
 - gerar e manter os arquivos pela Spatie Media Library;
 - armazenar a mídia no disco público configurado;
-- evitar confiar no nome original do arquivo.
+- evitar confiar no nome original do arquivo;
+- registrar `sha256`, `size`, `width` e `height` do original em
+  `custom_properties`;
+- gerar a miniatura só quando o original cobre 480 × 600 px e ela fica menor
+  que o original; senão, a interface usa o original;
+- mover fotos removidas ou substituídas para o disco privado `media-archive`,
+  que guarda cada dia por 30 dias (ADR 0047).
 
 ## Tela compartilhada
 

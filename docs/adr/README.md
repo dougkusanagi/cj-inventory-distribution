@@ -90,3 +90,4 @@ ADRs iniciais:
 
 - [0045 — Variantes do produto e emissão do SKU](0045-variantes-e-emissao-de-sku.md)
 - [0046 — Recebimento da remessa pela loja](0046-recebimento-da-remessa-pela-loja.md)
+- [0047 — Arquivo morto e hash das fotos de produto](0047-arquivo-morto-e-hash-das-fotos.md)
