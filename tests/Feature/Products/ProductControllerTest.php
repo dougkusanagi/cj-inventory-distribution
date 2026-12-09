@@ -248,7 +248,7 @@ test('product catalog keeps image URLs on the application origin', function () {
 
     $user = User::factory()->create();
     $product = Product::factory()->create(['name' => 'Produto com foto']);
-    $media = $product->addMedia(UploadedFile::fake()->image('product.jpg'))
+    $media = $product->addMedia(UploadedFile::fake()->image('product.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
 
     $this->actingAs($user)
@@ -559,7 +559,7 @@ test('product creation stores up to five images with thumbnails', function () {
 
     $user = User::factory()->create();
     $images = collect(range(1, 5))
-        ->map(fn (int $number): UploadedFile => UploadedFile::fake()->image('product-'.$number.'.jpg'))
+        ->map(fn (int $number): UploadedFile => UploadedFile::fake()->image('product-'.$number.'.jpg', 960, 1200))
         ->all();
 
     $response = $this->actingAs($user)->post(route('products.store'), [
@@ -935,16 +935,17 @@ test('product images can be replaced and removed from the media collection', fun
 
     $user = User::factory()->create();
     $product = Product::factory()->create();
-    $oldMedia = $product->addMedia(UploadedFile::fake()->image('old.jpg'))
+    $oldMedia = $product->addMedia(UploadedFile::fake()->image('old.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
     $oldImagePath = $oldMedia->getPathRelativeToRoot();
     $oldThumbPath = $oldMedia->getPathRelativeToRoot('thumb');
+    Storage::disk('public')->assertExists($oldThumbPath);
 
     $replaceResponse = $this->actingAs($user)->post(route('products.update', $product), [
         '_method' => 'PUT',
         'name' => $product->name,
         'remove_media_ids' => [$oldMedia->id],
-        'images' => [UploadedFile::fake()->image('new.jpg')],
+        'images' => [UploadedFile::fake()->image('new.jpg', 960, 1200)],
     ]);
 
     $replaceResponse
@@ -1192,7 +1193,7 @@ test('authenticated users can move a product and its stock sacks to the trash', 
 
     $user = User::factory()->create();
     $product = Product::factory()->create();
-    $media = $product->addMedia(UploadedFile::fake()->image('delete-me.jpg'))
+    $media = $product->addMedia(UploadedFile::fake()->image('delete-me.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
     $imagePath = $media->getPathRelativeToRoot();
     $thumbPath = $media->getPathRelativeToRoot('thumb');

@@ -133,7 +133,7 @@ test('order details include the product thumbnail for conference', function () {
     Storage::fake('public');
     $volume = availableOrderVolume();
     $media = $volume->product
-        ->addMedia(UploadedFile::fake()->image('produto.jpg'))
+        ->addMedia(UploadedFile::fake()->image('produto.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
 
     $this->actingAs(User::factory()->create())

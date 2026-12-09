@@ -1,10 +1,13 @@
 <?php
 
 use App\Actions\Products\UpdateProduct;
+use App\Http\Resources\ProductImageResource;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Media\MediaArchive;
+use App\Support\Media\ThumbnailGuard;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -143,24 +146,67 @@ test('the archive keeps files for 30 days and the prune runs daily', function ()
         ->and($events->first()->expression)->toBe('30 3 * * *');
 });
 
-test('the hash command fills old photos and reports missing files', function () {
+test('small originals get no enlarged thumbnail and the interface uses the original', function () {
+    $media = uploadProductPhoto(Product::factory()->create(), 180, 225);
+    $resource = (new ProductImageResource($media))->toArray(Request::create('/'));
+
+    expect($media->hasGeneratedConversion('thumb'))->toBeFalse()
+        ->and($resource['thumb_url'])->toBeNull();
+});
+
+test('large originals get a thumbnail smaller than the original', function () {
+    $media = uploadProductPhoto(Product::factory()->create(), 1600, 2000);
+    $original = Storage::disk('public')->get($media->getPathRelativeToRoot());
+    $thumb = Storage::disk('public')->get($media->getPathRelativeToRoot('thumb'));
+
+    expect($media->hasGeneratedConversion('thumb'))->toBeTrue()
+        ->and(getimagesizefromstring($thumb))->toMatchArray([0 => Product::THUMB_WIDTH, 1 => Product::THUMB_HEIGHT])
+        ->and(strlen($thumb))->toBeLessThan(strlen($original));
+});
+
+test('a thumbnail that is not smaller than its original is archived', function () {
+    $media = uploadProductPhoto(Product::factory()->create());
+    $thumbPath = $media->getPathRelativeToRoot('thumb');
+    Storage::disk('public')->put($thumbPath, str_repeat('x', $media->size + 1));
+
+    expect(app(ThumbnailGuard::class)->discardIfUseless($media))->toBeTrue()
+        ->and($media->fresh()->hasGeneratedConversion('thumb'))->toBeFalse();
+    Storage::disk('public')->assertMissing($thumbPath);
+    Storage::disk('public')->assertExists($media->getPathRelativeToRoot());
+    expect(archivedManifests()[0]['reason'])->toBe('thumbnail-without-gain');
+});
+
+test('the hash command fills old photos, discards enlarged thumbnails and reports missing files', function () {
     $product = Product::factory()->create();
     $legacy = $product->addMedia(UploadedFile::fake()->image('antiga.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
+    $small = $product->addMedia(UploadedFile::fake()->image('pequena.jpg', 180, 225))
+        ->toMediaCollection(Product::MEDIA_COLLECTION);
     $legacyContents = Storage::disk('public')->get($legacy->getPathRelativeToRoot());
 
+    // Simulates a thumbnail enlarged before this change.
+    expect($small->hasGeneratedConversion('thumb'))->toBeFalse();
+    $small->markAsConversionGenerated('thumb');
+    Storage::disk('public')->put(
+        $small->getPathRelativeToRoot('thumb'),
+        UploadedFile::fake()->image('ampliada.jpg', 480, 600)->getContent(),
+    );
+
     $this->artisan('media:record-hashes', ['--dry-run' => true])->assertSuccessful();
-    expect($legacy->fresh()->getCustomProperty('sha256'))->toBeNull();
+    expect($legacy->fresh()->getCustomProperty('sha256'))->toBeNull()
+        ->and($small->fresh()->hasGeneratedConversion('thumb'))->toBeTrue();
 
     $this->artisan('media:record-hashes')
-        ->expectsOutputToContain('1 foto(s) com hash registrado')
+        ->expectsOutputToContain('2 foto(s) com hash registrado e 1 miniatura(s)')
         ->assertSuccessful();
 
     expect($legacy->fresh()->getCustomProperty('sha256'))->toBe(hash('sha256', $legacyContents))
-        ->and($legacy->fresh()->getCustomProperty('size'))->toBe(strlen($legacyContents));
+        ->and($legacy->fresh()->getCustomProperty('size'))->toBe(strlen($legacyContents))
+        ->and($small->fresh()->hasGeneratedConversion('thumb'))->toBeFalse()
+        ->and($legacy->fresh()->hasGeneratedConversion('thumb'))->toBeTrue();
 
     $this->artisan('media:record-hashes')
-        ->expectsOutputToContain('0 foto(s) com hash registrado')
+        ->expectsOutputToContain('0 foto(s) com hash registrado e 0 miniatura(s)')
         ->assertSuccessful();
 
     Storage::disk('public')->delete($legacy->getPathRelativeToRoot());

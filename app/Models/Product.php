@@ -67,6 +67,10 @@ class Product extends Model implements HasMedia
 
     public const IMAGE_WEBP_QUALITY = 84;
 
+    public const THUMB_WIDTH = 480;
+
+    public const THUMB_HEIGHT = 600;
+
     /**
      * Protect the upload endpoint from files that are too large to process.
      * The browser optimizes the image before upload and the server stores
@@ -185,13 +189,48 @@ class Product extends Model implements HasMedia
 
     /**
      * Register the thumbnail used by product lists.
+     *
+     * Originals smaller than the thumbnail box get no thumbnail, because the
+     * crop would enlarge them; the interface then shows the original. A
+     * thumbnail generated before this rule stays registered so its files and
+     * URL still resolve until `media:record-hashes` discards it.
      */
     public function registerMediaConversions(?Media $media = null): void
     {
+        if (
+            $media !== null
+            && ! $media->hasGeneratedConversion('thumb')
+            && ! self::canMakeThumbnailWithoutUpscaling($media)
+        ) {
+            return;
+        }
+
         $this->addMediaConversion('thumb')
             ->nonQueued()
-            ->fit(Fit::Crop, 480, 600)
+            ->fit(Fit::Crop, self::THUMB_WIDTH, self::THUMB_HEIGHT)
             ->format('webp')
             ->quality(82);
+    }
+
+    /**
+     * Whether the original covers the thumbnail box in both dimensions.
+     */
+    public static function canMakeThumbnailWithoutUpscaling(Media $media): bool
+    {
+        $width = $media->getCustomProperty('width');
+        $height = $media->getCustomProperty('height');
+
+        if (! is_int($width) || ! is_int($height)) {
+            $path = $media->getPath();
+            $dimensions = is_file($path) ? @getimagesize($path) : false;
+
+            if ($dimensions === false) {
+                return true;
+            }
+
+            [$width, $height] = $dimensions;
+        }
+
+        return $width >= self::THUMB_WIDTH && $height >= self::THUMB_HEIGHT;
     }
 }

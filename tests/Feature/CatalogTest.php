@@ -87,7 +87,7 @@ test('catalog uses the configured public URL for product images', function () {
     $product = Product::factory()->create(['name' => 'Produto com foto']);
     $product->update(['stock_offer_type' => StockOfferType::Replenishment]);
     StockOfferVolume::factory()->for($product)->withTotal(12)->create();
-    $media = $product->addMedia(UploadedFile::fake()->image('product.jpg'))
+    $media = $product->addMedia(UploadedFile::fake()->image('product.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
 
     $this->get(route('catalog'))
@@ -102,9 +102,9 @@ test('catalog exposes every product image in display order', function () {
     $product = Product::factory()->create(['name' => 'Produto com galeria']);
     $product->update(['stock_offer_type' => StockOfferType::Replenishment]);
     StockOfferVolume::factory()->for($product)->withTotal(12)->create();
-    $firstMedia = $product->addMedia(UploadedFile::fake()->image('first.jpg'))
+    $firstMedia = $product->addMedia(UploadedFile::fake()->image('first.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
-    $secondMedia = $product->addMedia(UploadedFile::fake()->image('second.jpg'))
+    $secondMedia = $product->addMedia(UploadedFile::fake()->image('second.jpg', 960, 1200))
         ->toMediaCollection(Product::MEDIA_COLLECTION);
 
     $this->get(route('catalog'))
