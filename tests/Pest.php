@@ -59,6 +59,19 @@ expect()->extend('toBeOne', function () {
 |
 */
 
+/**
+ * JavaScript que espera terminarem as animações finitas da página.
+ *
+ * Use depois de abrir um drawer: com a máquina carregada, um clique durante a
+ * animação de abertura pode não abrir o controle clicado.
+ */
+function animationsFinished(): string
+{
+    return 'Promise.all(document.getAnimations()'
+        .'.filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)'
+        .'.map((animation) => animation.finished.catch(() => null))).then(() => true)';
+}
+
 function something()
 {
     // ..
