@@ -32,6 +32,11 @@ done
 
 cd "$(git rev-parse --show-toplevel)"
 
+# O git exporta GIT_DIR e variáveis afins para o hook. Sem limpá-las, comandos
+# git dos testes, feitos em repositórios temporários, agiriam sobre este.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
     echo 'Push bloqueado: há alterações sem commit, e a validação testaria um código diferente do enviado. Faça commit ou "git stash" e tente novamente.' >&2
     exit 1
